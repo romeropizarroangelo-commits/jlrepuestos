@@ -4,8 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin — JL Repuestos</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://*.firebaseio.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://jl-repuestos.firebaseapp.com https://*.firebaseio.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<script>if(window.top!==window.self){document.documentElement.style.display='none';}</script>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
 :root{--red:#CC0000;--red-dark:#990000;--black:#111;}
@@ -134,9 +139,8 @@ input[type=file]{display:none;}
     <div class="login-logo">JL</div>
     <h1>PANEL DE ADMINISTRACIÓN</h1>
     <p>JL Repuestos Importaciones</p>
-    <input type="password" id="login-pw" placeholder="Contraseña" onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="login-btn" onclick="doLogin()">INGRESAR</button>
-    <p class="login-error" id="login-err">Contraseña incorrecta</p>
+    <button class="login-btn" id="login-btn" onclick="doLogin()">ENTRAR CON GOOGLE</button>
+    <p class="login-error" id="login-err" role="alert"></p>
   </div>
 </div>
 
@@ -462,8 +466,8 @@ input[type=file]{display:none;}
       </div>
       <div class="card">
         <div class="card-title">Seguridad</div>
-        <div class="fg"><label>Contraseña del panel (actual: jlrepuestos2025)</label><input type="password" id="new-pw" placeholder="Nueva contraseña"></div>
-        <button class="apply-btn" onclick="changePassword()">Cambiar contraseña</button>
+        <p style="font-size:14px;color:#aaa;line-height:1.5;margin-bottom:12px;">Sesión iniciada como <b id="quien" style="color:#fff;"></b>. Se cierra sola al cerrar esta pestaña.</p>
+        <button class="apply-btn" onclick="cerrarSesion()">Cerrar sesión</button>
       </div>
       <div class="card">
         <div class="card-title">Firebase</div>
@@ -499,28 +503,56 @@ const SITE_REF = 'jlrepuestos/config';
 // ══════════════════════════════════════
 // LOGIN
 // ══════════════════════════════════════
-const ADMIN_PW_KEY = 'jlr-admin-pw';
-let ADMIN_PASSWORD = localStorage.getItem(ADMIN_PW_KEY) || 'jlrepuestos2025';
+// Entra una cuenta de Google. Quién puede guardar lo deciden las reglas de la base,
+// no esta página: sin permiso, la base rechaza cualquier cambio.
+const auth = firebase.auth();
+auth.languageCode = 'es';
+try{ localStorage.removeItem('jlr-admin-pw'); }catch(e){}
+let panelListo = false;
 
-function doLogin(){
-  const pw = document.getElementById('login-pw').value;
-  if(pw === ADMIN_PASSWORD){
-    document.getElementById('login-screen').style.display = 'none';
-    initAdmin();
-  } else {
-    document.getElementById('login-err').style.display = 'block';
-    document.getElementById('login-pw').value = '';
+function errorLogin(msg){
+  const el = document.getElementById('login-err');
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+async function doLogin(){
+  const btn = document.getElementById('login-btn');
+  errorLogin('');
+  btn.disabled = true;
+  try{
+    await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+    const proveedor = new firebase.auth.GoogleAuthProvider();
+    proveedor.setCustomParameters({prompt:'select_account'});
+    await auth.signInWithPopup(proveedor);
+  }catch(e){
+    const avisos = {
+      'auth/popup-closed-by-user':'Cerraste la ventana de Google antes de entrar.',
+      'auth/cancelled-popup-request':'',
+      'auth/popup-blocked':'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes de esta página.',
+      'auth/unauthorized-domain':'Falta autorizar este dominio en Firebase (Authentication > Configuración > Dominios autorizados).',
+      'auth/operation-not-allowed':'Falta activar el acceso con Google en Firebase (Authentication).',
+      'auth/configuration-not-found':'Falta activar el acceso con Google en Firebase (Authentication).',
+      'auth/network-request-failed':'No hay conexión. Revisa tu internet.'
+    };
+    errorLogin(e.code in avisos ? avisos[e.code] : 'No se pudo entrar: ' + (e.code || e.message));
+  }finally{ btn.disabled = false; }
+}
+auth.onAuthStateChanged(async user => {
+  const pantalla = document.getElementById('login-screen');
+  if(!user){ pantalla.style.display = 'flex'; return; }
+  try{
+    await db.ref('jlrepuestos/acceso').get();   // la base solo deja leer esto a los administradores
+  }catch(e){
+    const sinPermiso = /permission/i.test(String(e && (e.code || e.message)));
+    await auth.signOut();
+    errorLogin(sinPermiso ? 'La cuenta ' + user.email + ' no tiene permiso para administrar esta web.' : 'No se pudo comprobar el acceso. Vuelve a intentarlo.');
+    return;
   }
-}
-document.getElementById('login-pw').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
-
-function changePassword(){
-  const np = document.getElementById('new-pw').value.trim();
-  if(!np){ toast('Escribe una nueva contraseña'); return; }
-  ADMIN_PASSWORD = np;
-  localStorage.setItem(ADMIN_PW_KEY, np);
-  toast('✓ Contraseña actualizada');
-}
+  document.getElementById('quien').textContent = user.email;
+  pantalla.style.display = 'none';
+  if(!panelListo){ panelListo = true; initAdmin(); }
+});
+async function cerrarSesion(){ await auth.signOut(); location.reload(); }
 
 // ══════════════════════════════════════
 // TOAST & STATUS
