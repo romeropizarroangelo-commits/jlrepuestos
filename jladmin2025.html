@@ -302,6 +302,7 @@ input[type=file]{display:none;}
       </div>
       <div id="prod-editor"></div>
       <button class="add-btn" onclick="addBrand()">+ AGREGAR MARCA</button>
+      <button class="apply-btn full" style="margin-top:14px;background:#1a3a5c;" onclick="importarRepuestos()">📦 IMPORTAR REPUESTOS</button>
       <button class="apply-btn full" style="margin-top:14px;background:#1a3a5c;" onclick="optimizarFotos()">🗜 OPTIMIZAR FOTOS (hazlo si no guarda)</button>
       <button class="apply-btn full green" style="margin-top:14px;" onclick="saveAll()">☁ GUARDAR CAMBIOS EN LA WEB</button>
     </div>
@@ -810,7 +811,7 @@ async function toggleAllWatermark(on){
   let count=0;
   for(const b of prodBrands){
     for(const p of (b.products||[])){
-      if(!p.img) continue;
+      if(!p.img || !p.img.startsWith('data:')) continue;   // las fotos nuevas son archivos de la web: no se tocan
       // Asegurar que tengamos la foto original guardada
       if(!p.imgOriginal) p.imgOriginal = p.img;
       p.img = on ? await applyWatermarkToDataUrl(p.imgOriginal) : p.imgOriginal;
@@ -875,9 +876,9 @@ async function optimizarFotos(){
   let count=0, antes=0, despues=0;
   for(const b of prodBrands){
     // Logo de marca
-    if(b.img){ antes+=b.img.length; b.img=await recomprimir(b.img,300,0.7); despues+=b.img.length; }
+    if(b.img && b.img.startsWith('data:')){ antes+=b.img.length; b.img=await recomprimir(b.img,300,0.7); despues+=b.img.length; }
     for(const p of (b.products||[])){
-      if(p.img){
+      if(p.img && p.img.startsWith('data:')){
         antes+=p.img.length;
         p.img=await recomprimir(p.img,600,0.62);
         if(p.imgOriginal) delete p.imgOriginal;
@@ -896,6 +897,88 @@ async function optimizarFotos(){
   setStatus('ok','Fotos optimizadas ✓');
   toast(`✓ ${count} fotos optimizadas: ${mbAntes}MB → ${mbDesp}MB. Ahora dale GUARDAR TODO`);
 }
+/* ══════════════════════════════════════
+   IMPORTAR REPUESTOS  (va en jladmin2025.html, justo antes de la función saveProdData)
+
+   Botón, junto a «OPTIMIZAR FOTOS»:
+   <button class="apply-btn full" style="margin-top:14px;background:#1a3a5c;" onclick="importarRepuestos()">📦 IMPORTAR REPUESTOS</button>
+
+   Qué hace:
+   1. Descarga a la computadora un respaldo de los productos que hay hoy.
+   2. Lee datos/prodBrands.json, que ya está publicado en la web.
+   3. Mezcla por código: actualiza los repuestos que ya estaban, agrega los nuevos y conserva
+      los que la web tiene y la lista no trae.
+   Solo toca los productos. No guarda solo: deja todo a la vista en el panel y se publica con
+   «GUARDAR CAMBIOS EN LA WEB». Se puede repetir cuando cambie la lista.
+   ══════════════════════════════════════ */
+const REP_MARCAS = {          // nombre que tiene hoy en el panel  →  nombre en la lista
+  'SEM':'SE-M', 'HD RUBBER OEM':'HD', 'REVOL CLUTCH':'REVOL', '':'ITALY',
+  'EM°C':'E·MC', 'EMC':'E·MC', 'DMB TURBOS':'DMB', 'SEI PERFECT QUALITY':'SEI'
+};
+const _repNorm = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Códigos de un repuesto: «justos» (tal como se escriben) y «sueltos» (cada pedazo largo de un código compuesto).
+function _repCodigos(p){
+  const todos = [String(p.code || '')].concat(p.cods || []);
+  const partir = (re, min) => todos.flatMap(c => String(c).split(re)).filter(x => x.length >= min).map(_repNorm).filter(Boolean);
+  return { justos: todos.map(_repNorm).filter(Boolean).concat(partir(/[\s()+\/]+/, 4)), sueltos: partir(/[\s()+\/-]+/, 5) };
+}
+function _repMezclar(actuales, lista){
+  const salida = lista.map(b => ({ ...b, products: b.products.slice() }));
+  const porNombre = {}; salida.forEach(b => { porNombre[b.name] = b; });
+  let idProd = Math.max(0, ...salida.flatMap(b => b.products.map(p => p.id)));
+  let idMarca = Math.max(0, ...salida.map(b => b.id));
+  const conservados = [];
+  (actuales || []).forEach(vieja => {
+    const nombre = (vieja.name || '').trim();
+    const destino = porNombre[nombre in REP_MARCAS ? REP_MARCAS[nombre] : nombre];
+    const justos = new Set(), todos = new Set();
+    (destino ? destino.products : []).forEach(p => { const c = _repCodigos(p); c.justos.forEach(x => { justos.add(x); todos.add(x); }); c.sueltos.forEach(x => todos.add(x)); });
+    // Es el mismo repuesto si coincide el código entero de al menos uno de los dos lados
+    const repetido = p => { const c = _repCodigos(p); return c.justos.some(x => todos.has(x)) || c.sueltos.some(x => justos.has(x)); };
+    const quedan = (vieja.products || []).filter(p => !repetido(p));
+    if(!destino && !(vieja.products || []).length) return;        // marca vacía que la lista no trae
+    const lugar = destino || { ...vieja, id: ++idMarca, products: [] };
+    if(!destino) salida.push(lugar);
+    quedan.forEach(p => {
+      lugar.products.push({ ...p, id: ++idProd });
+      conservados.push(lugar.name + ' ' + p.code + ' ' + (p.name || ''));
+    });
+  });
+  return { marcas: salida, conservados };
+}
+async function importarRepuestos(){
+  try{
+    setStatus('loading', 'Leyendo los repuestos...');
+    const leer = u => fetch(u + '?v=' + Date.now()).then(r => { if(!r.ok) throw new Error(u + ': ' + r.status); return r.json(); });
+    const lista = await leer('datos/prodBrands.json');
+    saveProdData();
+
+    // 1. Respaldo de lo que hay hoy
+    const copia = new Blob([JSON.stringify({ fecha: new Date().toISOString(), prodBrands })], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(copia);
+    a.download = 'respaldo-productos-' + new Date().toLocaleDateString('sv-SE') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+
+    // 2. Mezcla
+    const r = _repMezclar(prodBrands, lista);
+    prodBrands = r.marcas;
+    pbId = Math.max(0, ...prodBrands.map(b => b.id));
+    prId = Math.max(0, ...prodBrands.flatMap(b => b.products.map(p => p.id)));
+    renderProdEditor();
+
+    const total = prodBrands.reduce((n, b) => n + b.products.length, 0);
+    console.log('Conservados de la web:', r.conservados);
+    setStatus('ok', total + ' repuestos en ' + prodBrands.length + ' marcas, sin guardar');
+    toast('✓ ' + total + ' repuestos listos (' + r.conservados.length + ' que ya tenías). Revisa y dale GUARDAR');
+    return { total, conservados: r.conservados };
+  }catch(e){
+    setStatus('error', 'No se pudo importar: ' + e.message);
+    toast('Error al importar: ' + e.message, '#cc0000');
+  }
+}
+
 function saveProdData(){
   prodBrands.forEach(b=>{
     const ni=document.getElementById('pb-name-'+b.id); if(ni)b.name=ni.value;
@@ -907,6 +990,8 @@ function saveProdData(){
     });
   });
 }
+// Los nombres con comillas (8") se cortaban al guardar: aquí se escriben protegidos
+const _v = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 function renderProdEditor(){
   const cont=document.getElementById('prod-editor');
   if(!cont)return;
@@ -921,7 +1006,7 @@ function renderProdEditor(){
         <span class="brand-toggle">▾</span>
       </div>
       <div class="brand-body">
-        <div class="fg"><label>Nombre de la marca</label><input type="text" id="pb-name-${b.id}" value="${b.name}" placeholder="Ej: VOLVO"></div>
+        <div class="fg"><label>Nombre de la marca</label><input type="text" id="pb-name-${b.id}" value="${_v(b.name)}" placeholder="Ej: VOLVO"></div>
         <div class="fg">
           <label>Logo de la marca</label>
           <label class="fup-label" for="bf-${b.id}">
@@ -936,17 +1021,17 @@ function renderProdEditor(){
           ${b.products.map(p=>`
             <div class="prod-item">
               <div>
-                ${p.img?`<img src="${p.img}" id="pimg-${p.id}">`:`<div class="prod-item-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#333" fill="none"/></svg></div>`}
+                ${p.img?`<img src="${p.img}" id="pimg-${p.id}" loading="lazy" decoding="async">`:`<div class="prod-item-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#333" fill="none"/></svg></div>`}
                 <label style="display:block;margin-top:6px;cursor:pointer;" for="pf-${p.id}">
                   <div style="background:#1a1a1a;border:1px dashed #333;border-radius:5px;padding:4px;text-align:center;font-size:10px;color:#555;">📷 Cambiar</div>
                 </label>
                 <input type="file" id="pf-${p.id}" accept="image/*" style="display:none" onchange="handleProdImg(this,${b.id},${p.id})">
               </div>
               <div class="prod-fields">
-                <input type="text" id="pn-${p.id}" value="${p.name}" placeholder="Nombre del repuesto" class="full">
-                <input type="text" id="pc-${p.id}" value="${p.code}" placeholder="Código (ej: VO-2456)">
-                <input type="text" id="pa-${p.id}" value="${p.app}" placeholder="Aplicación (ej: FH500 2018-2024)">
-                <textarea id="pd-${p.id}" placeholder="Descripción..." class="full" style="min-height:50px;">${p.desc}</textarea>
+                <input type="text" id="pn-${p.id}" value="${_v(p.name)}" placeholder="Nombre del repuesto" class="full">
+                <input type="text" id="pc-${p.id}" value="${_v(p.code)}" placeholder="Código (ej: VO-2456)">
+                <input type="text" id="pa-${p.id}" value="${_v(p.app)}" placeholder="Aplicación (ej: FH500 2018-2024)">
+                <textarea id="pd-${p.id}" placeholder="Descripción..." class="full" style="min-height:50px;">${_v(p.desc)}</textarea>
               </div>
               <button class="rm-btn prod-rm" onclick="removeProduct(${b.id},${p.id})">✕</button>
             </div>`).join('')}
