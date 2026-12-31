@@ -267,7 +267,16 @@ nav{background:#fff;position:sticky;top:0;z-index:4000;box-shadow:0 2px 20px rgb
 .prod-card:hover{box-shadow:0 16px 40px rgba(0,0,0,.1);transform:translateY(-5px);border-color:#e8e8e8;}
 .prod-card:hover::before{transform:scaleX(1);}
 .prod-img{width:100%;height:200px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;border-bottom:1px solid #f5f5f5;}
-.prod-img img{width:100%;height:100%;object-fit:contain;padding:22px;transition:transform .4s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 4px 12px rgba(0,0,0,.10));mix-blend-mode:multiply;}
+.prod-img img{width:100%;height:100%;object-fit:contain;padding:8px;transition:transform .4s cubic-bezier(.4,0,.2,1);mix-blend-mode:multiply;}   /* sin sombra: sobre fotos de fondo blanco dibujaba un cuadro gris */
+.prod-marca{font-size:10px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:#8A929C;margin-bottom:4px;}
+.prod-mas{max-width:1200px;margin:0 auto;text-align:center;}
+.prod-mas:not(:empty){margin-top:28px;}
+.prod-cuenta{font-size:13px;color:#8A929C;margin-bottom:14px;}
+.prod-mas-btn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#16181C;border:1.5px solid #D9DEE4;border-radius:40px;padding:13px 30px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;transition:border-color .2s,color .2s,transform .2s,box-shadow .2s;}
+.prod-mas-btn:hover{border-color:var(--red);color:var(--red);transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,13,16,.10);}
+.prod-mas-btn:focus-visible{outline:3px solid var(--red);outline-offset:3px;}
+.prod-mas-btn svg{width:16px;height:16px;}
+.brand-tab-btn.sin{display:none;}              /* al buscar quedan solo las marcas que tienen resultados */
 .prod-card:hover .prod-img img{transform:scale(1.07);}
 .prod-img-ph{width:100%;height:200px;background:#fafafa;display:flex;align-items:center;justify-content:center;}
 .prod-img-ph svg{width:48px;height:48px;fill:#e0e0e0;}
@@ -454,7 +463,7 @@ footer > *{position:relative;z-index:1;}
 .so-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
 .so-card:hover{background:rgba(255,255,255,.13);transform:translateY(-2px);border-color:var(--red);}
 .so-card-img{width:100%;height:110px;object-fit:cover;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.so-card-img img{width:100%;height:110px;object-fit:cover;}
+.so-card-img img{width:100%;height:110px;object-fit:contain;background:#fff;}   /* la foto entera, sin recortarla */
 .so-card-img svg{width:36px;height:36px;fill:rgba(255,255,255,.2);}
 .so-card-body{padding:10px 12px 12px;}
 .so-card-code{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:3px;}
@@ -466,6 +475,9 @@ footer > *{position:relative;z-index:1;}
 .so-empty svg{width:52px;height:52px;fill:rgba(255,255,255,.15);margin:0 auto 14px;display:block;}
 .so-empty p{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:1px;text-transform:uppercase;}
 .so-hint{font-size:13px;color:rgba(255,255,255,.25);margin-top:6px;}
+.so-mas{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;padding:10px 0 4px;font-size:13px;color:rgba(255,255,255,.55);}
+.so-mas button{background:none;border:1.5px solid rgba(255,255,255,.35);color:#fff;border-radius:40px;padding:9px 22px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;transition:border-color .2s,background .2s;}
+.so-mas button:hover{border-color:var(--red);background:var(--red);}
 
 /* ── CART DRAWER ── */
 #cart-drawer{position:fixed;top:0;right:-480px;width:460px;height:100vh;background:#fff;z-index:7000;box-shadow:-8px 0 50px rgba(0,0,0,.2);transition:right .35s cubic-bezier(.77,0,.18,1);display:flex;flex-direction:column;}
@@ -2513,43 +2525,150 @@ function applyProducts(){
   renderProductsSection();
   toast('Productos actualizados');
 }
-function renderProductsSection(){
-  const tabs=document.getElementById('brand-tabs');
-  const panels=document.getElementById('products-panels');
-  if(!tabs||!panels)return;
-  // Asegurar que cada marca tenga array de productos válido
-  prodBrands=(prodBrands||[]).map(b=>({...b,products:Array.isArray(b.products)?b.products:[]}));
-  // En la web solo salen las marcas que ya tienen repuestos cargados; las vacías esperan en el panel.
-  const conRepuestos=prodBrands.filter(b=>b.products.length);
-  if(!conRepuestos.length){
-    tabs.innerHTML='';
-    panels.innerHTML=`<div class="no-products"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><p>Estamos actualizando el catálogo. <a href="#contacto">Escríbenos y te cotizamos al momento.</a></p></div>`;
-    return;
+// ── Sección Productos ──
+// Hay marcas con cientos de repuestos: se dibujan de 24 en 24 y el buscador recorre los datos, no las tarjetas.
+const _PROD_PASO=24;
+let _prodMarca=null;      // id de la marca abierta
+let _prodBusca=null;      // búsqueda en curso: {q, lista:[{b,p}], marca: id o null}
+let _prodVistos=0;        // tarjetas ya dibujadas de la lista actual
+// Texto listo para escribirse dentro del HTML (un nombre con comillas, como 8", rompía la tarjeta)
+const _e=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+// Foto liviana (400 px) para tarjetas, buscador y lista de cotización; la grande queda para la ficha y el zoom
+const _mini=src=>(src||'').replace(/^img\/productos\/(?!mini\/)/,'img/productos/mini/');
+
+// Para buscar: todo en minúsculas y sin tildes; los códigos, además, sin espacios, guiones ni puntos
+const _sinTilde=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const _soloCodigo=s=>_sinTilde(s).replace(/[^a-z0-9]/g,'');
+const _prodFicha=new WeakMap();
+function _prodDatos(b,p){
+  let d=_prodFicha.get(p);
+  if(!d){
+    const cods=[p.code].concat(Array.isArray(p.cods)?p.cods:[]).filter(Boolean);
+    d={nombre:' '+_sinTilde(p.name).replace(/[^a-z0-9]+/g,' '),texto:_sinTilde([p.name,p.desc,p.app,b.name,p.camion,p.cat].join(' ')),cods:cods.map(_soloCodigo).filter(Boolean)};
+    _prodFicha.set(p,d);
   }
-  tabs.innerHTML=conRepuestos.map((b,i)=>`
-    <button class="brand-tab-btn${i===0?' on':''}" onclick="selectBrand(${b.id})" id="btab-${b.id}">
-      <div class="brand-tab-logo">${b.img?`<img src="${b.img}" alt="${b.name}" style="${_sc(b)}">`:`<span style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:13px;color:var(--red);">${(b.name||'?').slice(0,2)}</span>`}</div>
-      ${b.name||'Marca'}
-    </button>`).join('');
-  panels.innerHTML=conRepuestos.map((b,i)=>`
-    <div class="products-panel${i===0?' on':''}" id="panel-${b.id}">
-      ${b.products.length?`<div class="products-grid">${b.products.map(p=>`
-        <div class="prod-card" onclick="openModal(${b.id},${p.id})" data-name="${(p.name||'').toLowerCase()}" data-code="${(p.code||'').toLowerCase()}" data-desc="${(p.desc||'').toLowerCase()}" data-app="${(p.app||'').toLowerCase()}">
-          <div class="prod-img">${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" style="${_sc(p)}">`:`<div class="prod-img-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>`}</div>
+  return d;
+}
+// Repuestos que responden a lo escrito, los más precisos primero: [{b,p}]
+function _prodBuscar(q){
+  const palabras=_sinTilde(q).split(/\s+/).filter(Boolean);
+  if(!palabras.length)return [];
+  const junto=_soloCodigo(q);                        // «GTM 2.860», «gtm-2860» y «GTM2860» buscan lo mismo
+  const sueltas=palabras.map(_soloCodigo);
+  const res=[];
+  prodBrands.forEach(b=>b.products.forEach(p=>{
+    const d=_prodDatos(b,p);
+    let puntos=0;
+    if(junto){
+      if(d.cods.some(c=>c===junto))puntos=100;
+      else if(junto.length>=3&&d.cods.some(c=>c.startsWith(junto)))puntos=80;
+      else if(junto.length>=3&&d.cods.some(c=>c.includes(junto)))puntos=60;
+    }
+    if(!puntos&&palabras.every((w,i)=>d.texto.includes(w)||(sueltas[i].length>=3&&d.cods.some(c=>c.includes(sueltas[i])))))
+      puntos=sueltas.every(w=>w&&d.nombre.includes(' '+w))?45      // «servo» va antes que «reSERVOrio»
+            :sueltas.every(w=>w&&d.nombre.includes(w))?30:10;
+    if(puntos)res.push({b,p,puntos});
+  }));
+  return res.sort((x,y)=>y.puntos-x.puntos);
+}
+
+function _prodTarjeta(b,p,conMarca){
+  return `
+        <div class="prod-card" onclick="openModal(${+b.id},${+p.id})">
+          <div class="prod-img">${p.img?`<img src="${_e(_mini(p.img))}" alt="${_e(p.name)}" loading="lazy" decoding="async" style="${_sc(p)}">`:`<div class="prod-img-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>`}</div>
           <div class="prod-body">
-            ${p.code?`<div class="prod-code">${p.code}</div>`:''}
-            <h4>${p.name||'Sin nombre'}</h4>
-            ${p.desc?`<p class="prod-desc">${p.desc}</p>`:''}
+            ${p.code?`<div class="prod-code">${_e(p.code)}</div>`:''}
+            ${conMarca&&b.name?`<div class="prod-marca">${_e(b.name)}</div>`:''}
+            <h4>${_e(p.name||'Sin nombre')}</h4>
+            ${p.desc?`<p class="prod-desc">${_e(p.desc)}</p>`:''}
             <div class="prod-footer">
-              ${p.app?`<span class="prod-app">${p.app}</span>`:'<span></span>'}
-              <button class="prod-add-btn" onclick="addToCartFromCard(${b.id},${p.id},event)" title="Agregar a cotización">
+              ${p.app?`<span class="prod-app">${_e(p.app)}</span>`:'<span></span>'}
+              <button class="prod-add-btn" onclick="addToCartFromCard(${+b.id},${+p.id},event)" title="Agregar a cotización">
                 <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 COTIZAR
               </button>
             </div>
           </div>
-        </div>`).join('')}</div>`:`<div class="no-products" style="padding:40px 20px;"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zm0 0V5a2 2 0 00-2-2H6a2 2 0 00-2 2v2"/></svg><p>Sin repuestos aún — agrega desde el panel</p></div>`}
-    </div>`).join('');
+        </div>`;
+}
+// Lo que toca mostrar: los resultados de la búsqueda (de todas las marcas o de una) o la marca abierta
+function _prodLista(){
+  if(_prodBusca)return _prodBusca.marca==null?_prodBusca.lista:_prodBusca.lista.filter(x=>x.b.id===_prodBusca.marca);
+  const b=prodBrands.find(b=>b.id===_prodMarca);
+  return b?b.products.map(p=>({b,p})):[];
+}
+// Dibuja la lista desde el principio o, con «Ver más repuestos», le agrega las 24 siguientes sin mover lo que ya está.
+function _prodPintar(mas){
+  const panels=document.getElementById('products-panels');
+  if(!panels)return;
+  const lista=_prodLista();
+  let grid=mas?panels.querySelector('.products-panel .products-grid'):null;
+  if(!grid){
+    _prodVistos=0;
+    panels.innerHTML=lista.length?'<div class="products-panel on"><div class="products-grid"></div><div class="prod-mas"></div></div>':'';
+    grid=panels.querySelector('.products-grid');
+    if(!grid)return;
+  }
+  const tanda=lista.slice(_prodVistos,_prodVistos+_PROD_PASO);
+  grid.insertAdjacentHTML('beforeend',tanda.map(x=>_prodTarjeta(x.b,x.p,!!_prodBusca)).join(''));
+  _prodVistos+=tanda.length;
+  const pie=panels.querySelector('.prod-mas');
+  if(pie)pie.innerHTML=lista.length>_PROD_PASO
+    ?`<p class="prod-cuenta">Mostrando ${_prodVistos} de ${lista.length} repuestos</p>`+(_prodVistos<lista.length?'<button type="button" class="prod-mas-btn" onclick="_prodPintar(true)">Ver más repuestos<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>':'')
+    :'';
+}
+// Pestañas encendidas: la marca abierta o, al buscar, las marcas que tienen resultados
+function _prodMarcarPestanas(){
+  const conAciertos=_prodBusca?new Set(_prodBusca.lista.map(x=>x.b.id)):null;
+  document.querySelectorAll('#brand-tabs .brand-tab-btn').forEach(btn=>{
+    const id=+btn.id.replace('btab-','');
+    btn.classList.toggle('on',_prodBusca?(_prodBusca.marca==null?conAciertos.has(id):id===_prodBusca.marca):id===_prodMarca);
+    btn.classList.toggle('sin',!!_prodBusca&&!conAciertos.has(id));
+  });
+  _prodVerPestana();
+}
+// La fila de marcas se desliza de lado: que la marca encendida no quede escondida
+let _prodFilaT=0;
+function _prodVerPestana(){
+  const fila=document.getElementById('brand-tabs');
+  if(!fila)return;
+  const ver=()=>{
+    const b=fila.querySelector('.brand-tab-btn.on');
+    if(b){const a=fila.getBoundingClientRect(),r=b.getBoundingClientRect();if(r.left<a.left-1||r.right>a.right+1)fila.scrollLeft+=r.left-a.left-16;}
+    _brailUpdate();
+  };
+  ver();
+  // Cuando vuelven las marcas que la búsqueda escondió, el navegador recoloca la fila por su cuenta (scroll-snap) un instante después: se mira otra vez
+  clearTimeout(_prodFilaT);_prodFilaT=setTimeout(ver,160);
+}
+function renderProductsSection(){
+  const tabs=document.getElementById('brand-tabs');
+  const panels=document.getElementById('products-panels');
+  if(!tabs||!panels)return;
+  // Asegurar que cada marca tenga array de productos válido
+  prodBrands=(prodBrands||[]).filter(Boolean).map(b=>({...b,products:Array.isArray(b.products)?b.products.filter(Boolean):[]}));
+  // En la web solo salen las marcas que ya tienen repuestos cargados; las vacías esperan en el panel.
+  const conRepuestos=prodBrands.filter(b=>b.products.length);
+  if(!conRepuestos.length){
+    _prodMarca=null;_prodBusca=null;
+    tabs.innerHTML='';
+    panels.innerHTML=`<div class="no-products"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><p>Estamos actualizando el catálogo. <a href="#contacto">Escríbenos y te cotizamos al momento.</a></p></div>`;
+    return;
+  }
+  if(!conRepuestos.some(b=>b.id===_prodMarca))_prodMarca=conRepuestos[0].id;
+  tabs.innerHTML=conRepuestos.map(b=>`
+    <button class="brand-tab-btn" onclick="selectBrand(${+b.id})" id="btab-${+b.id}">
+      <div class="brand-tab-logo">${b.img?`<img src="${_e(b.img)}" alt="${_e(b.name)}" loading="lazy" decoding="async" style="${_sc(b)}">`:`<span style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:13px;color:var(--red);">${_e((b.name||'?').slice(0,2))}</span>`}</div>
+      ${_e(b.name||'Marca')}
+    </button>`).join('');
+  // Los logos se piden al acercarse la sección. La fila se desliza de lado y los que quedan fuera no se pedirían hasta asomar:
+  // cuando llega el primero se piden todos, para que al deslizar ya estén.
+  const logos=[...tabs.querySelectorAll('img')];
+  if(logos[0]){const todos=()=>logos.forEach(i=>{i.loading='eager';});if(logos[0].complete&&logos[0].naturalWidth)todos();else logos[0].addEventListener('load',todos,{once:true});}
+  // Si había algo escrito en el buscador, se vuelve a buscar sobre los datos que acaban de llegar
+  const escrito=((document.getElementById('prod-search')||{}).value||'').trim();
+  if(escrito)searchProducts(escrito);
+  else{_prodBusca=null;_prodMarcarPestanas();_prodPintar(false);}
   const _el=document.getElementById('brand-tabs');
   if(_el){ _el.addEventListener('scroll',_brailUpdate,{passive:true}); }
   setTimeout(_brailUpdate,60); window.addEventListener('resize',_brailUpdate);
@@ -2567,29 +2686,34 @@ function _brailUpdate(){
   if(r) r.classList.toggle('hide', !overflow || el.scrollLeft>=max);
 }
 function selectBrand(id){
-  document.querySelectorAll('.brand-tab-btn').forEach(b=>b.classList.remove('on'));
-  document.querySelectorAll('.products-panel').forEach(p=>p.classList.remove('on'));
-  const tb=document.getElementById('btab-'+id);
-  const pp=document.getElementById('panel-'+id);
-  if(tb)tb.classList.add('on');
-  if(pp)pp.classList.add('on');
+  if(_prodBusca){
+    if(_prodBusca.lista.some(x=>x.b.id===id)){       // buscando: tocar una marca deja solo sus resultados; tocarla otra vez, todos
+      _prodBusca.marca=_prodBusca.marca===id?null:id;
+      _prodMarcarPestanas();_prodPintar(false);_prodAvisoBusqueda();
+      return;
+    }
+    _prodMarca=id;clearSearch();                      // esa marca no tiene resultados: se sale de la búsqueda y se abre
+    return;
+  }
+  _prodMarca=id;
+  _prodMarcarPestanas();_prodPintar(false);
 }
 function openModal(brandId,prodId){
   const b=prodBrands.find(b=>b.id===brandId);
   const p=b&&b.products.find(p=>p.id===prodId);
   if(!p)return;
   document.getElementById('modal-content').innerHTML=`
-    ${p.img?`<img class="modal-img" src="${p.img}" alt="${p.name}" onclick="openZoom('${p.img}')" style="cursor:zoom-in;${_sc(p)}" title="Toca para ampliar"><div style="text-align:center;margin-top:-8px;margin-bottom:4px;font-size:11px;color:#999;font-family:'Barlow',sans-serif;">🔍 Toca la imagen para ampliar</div>`:`<div class="modal-img-ph"><svg viewBox="0 0 24 24" style="width:60px;height:60px;fill:#ccc;"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>`}
+    ${p.img?`<img class="modal-img" src="${_e(p.img)}" alt="${_e(p.name)}" onclick="openZoom(this.getAttribute('src'))" style="cursor:zoom-in;${_sc(p)}" title="Toca para ampliar"><div style="text-align:center;margin-top:-8px;margin-bottom:4px;font-size:11px;color:#999;font-family:'Barlow',sans-serif;">🔍 Toca la imagen para ampliar</div>`:`<div class="modal-img-ph"><svg viewBox="0 0 24 24" style="width:60px;height:60px;fill:#ccc;"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>`}
     <div class="modal-body">
-      ${p.code?`<div class="modal-code">Código: ${p.code}</div>`:''}
-      ${b.name?`<span class="modal-badge">${b.name}</span>`:''}
-      <h2>${p.name||'Repuesto'}</h2>
+      ${p.code?`<div class="modal-code">Código: ${_e(p.code)}</div>`:''}
+      ${b.name?`<span class="modal-badge">${_e(b.name)}</span>`:''}
+      <h2>${_e(p.name||'Repuesto')}</h2>
       <div class="modal-row">
-        <div class="modal-field"><label>Descripción</label><p>${p.desc||'—'}</p></div>
-        <div class="modal-field"><label>Aplicación</label><p>${p.app||'—'}</p></div>
+        <div class="modal-field"><label>Descripción</label><p>${_e(p.desc||'—')}</p></div>
+        <div class="modal-field"><label>Aplicación</label><p>${_e(p.app||'—')}</p></div>
       </div>
       <div style="display:flex;gap:10px;margin-top:18px;">
-        <button onclick="addToCart(${brandId},${prodId});showCartNotif('${(p.name||'').replace(/'/g,"\\'")}');closeModalBtn();" style="flex:1;background:var(--red);color:#fff;border:none;border-radius:8px;padding:14px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
+        <button onclick="addToCartFromCard(${+brandId},${+prodId});closeModalBtn();" style="flex:1;background:var(--red);color:#fff;border:none;border-radius:8px;padding:14px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
           AGREGAR A COTIZACIÓN
         </button>
@@ -2789,52 +2913,28 @@ function loadAll(){
 
 // ============ SEARCH ============
 function searchProducts(q){
-  q=(q||'').trim().toLowerCase();
-  const info=document.getElementById('srch-info');
-  const noRes=document.getElementById('no-results');
-  const noResTxt=document.getElementById('no-results-txt');
-  const cards=document.querySelectorAll('.prod-card');
-  const panels=document.querySelectorAll('.products-panel');
-  if(!q){
-    clearSearch();return;
-  }
-  let total=0,panelHits={};
-  cards.forEach(c=>{
-    const n=(c.dataset.name||''),cd=(c.dataset.code||''),de=(c.dataset.desc||''),ap=(c.dataset.app||'');
-    const hit=n.includes(q)||cd.includes(q)||de.includes(q)||ap.includes(q);
-    c.classList.toggle('hidden',!hit);
-    c.classList.toggle('match',hit);
-    if(hit){total++;const pan=c.closest('.products-panel');if(pan)panelHits[pan.id]=true;}
-  });
-  // show all panels with results, hide empty
-  panels.forEach(p=>{
-    if(panelHits[p.id]){p.classList.add('on');}else{p.classList.remove('on');}
-  });
-  // activate first brand tab that has results
-  document.querySelectorAll('.brand-tab-btn').forEach(btn=>{
-    const bid=btn.id.replace('btab-','');
-    const hasHit=panelHits['panel-'+bid];
-    btn.classList.toggle('on',!!hasHit);
-  });
-  const first=Object.keys(panelHits)[0];
-  if(first){const fp=document.getElementById(first);if(fp)fp.classList.add('on');}
-  const srchTxt=document.getElementById('srch-txt');
-  srchTxt.innerHTML=`Se encontraron <em>${total} repuesto${total!==1?'s':''}</em> para "<em>${q}</em>"`;
-  info.classList.add('on');
-  noRes.classList.toggle('on',total===0);
-  if(total===0)noResTxt.textContent=`No hay repuestos con "${q}". Intenta con otro código o nombre.`;
-  document.querySelectorAll('.brand-tabs')[0].style.display=total===0?'none':'';
+  q=(q||'').trim();
+  if(!q){clearSearch();return;}
+  _prodBusca={q,lista:_prodBuscar(q),marca:null};
+  _prodMarcarPestanas();_prodPintar(false);_prodAvisoBusqueda();
+}
+function _prodAvisoBusqueda(){
+  if(!_prodBusca)return;
+  const total=_prodLista().length,hay=_prodBusca.lista.length>0;
+  const marca=_prodBusca.marca==null?null:prodBrands.find(b=>b.id===_prodBusca.marca);
+  document.getElementById('srch-txt').innerHTML=`${total===1?'Se encontró <em>1 repuesto</em>':total?`Se encontraron <em>${total} repuestos</em>`:'No se encontraron repuestos'} para "<em>${_e(_prodBusca.q)}</em>"${marca?` en <em>${_e(marca.name||'la marca')}</em>`:''}`;
+  document.getElementById('srch-info').classList.add('on');
+  document.getElementById('no-results').classList.toggle('on',!hay);
+  if(!hay)document.getElementById('no-results-txt').textContent=`No hay repuestos con "${_prodBusca.q}". Intenta con otro código o nombre.`;
+  document.getElementById('brand-tabs').style.display=hay?'':'none';
 }
 function clearSearch(){
   document.getElementById('prod-search').value='';
   document.getElementById('srch-info').classList.remove('on');
   document.getElementById('no-results').classList.remove('on');
-  document.querySelectorAll('.prod-card').forEach(c=>{c.classList.remove('hidden','match');});
-  // reset to first panel
-  const panels=document.querySelectorAll('.products-panel');
-  panels.forEach((p,i)=>p.classList.toggle('on',i===0));
-  document.querySelectorAll('.brand-tab-btn').forEach((b,i)=>b.classList.toggle('on',i===0));
-  document.querySelectorAll('.brand-tabs')[0].style.display='';
+  document.getElementById('brand-tabs').style.display='';
+  _prodBusca=null;
+  _prodMarcarPestanas();_prodPintar(false);          // vuelve a la marca que estaba abierta
 }
 
 
@@ -2864,33 +2964,36 @@ function toggleSearch(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(searchOpen)toggleSearch();if(cartOpen)toggleCart();if(quoteOpen)closeQuoteModal();}});
 
+let _soVacio=null;
+// De la lupa a la sección Productos, con la misma búsqueda y todos sus resultados
+function soVerTodos(){
+  const q=document.getElementById('so-input').value;
+  if(searchOpen)toggleSearch();
+  document.getElementById('prod-search').value=q;
+  searchProducts(q);
+  navScrollTo('productos');
+}
 function soSearch(q){
-  q=(q||'').trim().toLowerCase();
+  q=(q||'').trim();
   const cont=document.getElementById('so-results');
-  const emp=document.getElementById('so-empty');
-  if(!q){cont.innerHTML='';cont.appendChild(emp);emp.style.display='block';return;}
-  let results=[];
-  prodBrands.forEach(b=>{
-    b.products.forEach(p=>{
-      const score=(p.name||'').toLowerCase().includes(q)+(p.code||'').toLowerCase().includes(q)+(p.desc||'').toLowerCase().includes(q)+(p.app||'').toLowerCase().includes(q);
-      if(score>0)results.push({...p,brandName:b.name,brandId:b.id,score});
-    });
-  });
-  results.sort((a,b)=>b.score-a.score);
+  _soVacio=_soVacio||document.getElementById('so-empty');     // al mostrar resultados sale de la página: se guarda para volver a ponerlo
+  if(!q){cont.innerHTML='';if(_soVacio){cont.appendChild(_soVacio);_soVacio.style.display='block';}return;}
+  const results=_prodBuscar(q).map(x=>({...x.p,brandName:x.b.name,brandId:x.b.id}));
   if(!results.length){
-    cont.innerHTML=`<div class="so-empty" style="grid-column:1/-1;"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke="rgba(255,255,255,.15)" stroke-width="2" fill="none"/><path d="m21 21-4.35-4.35" stroke="rgba(255,255,255,.15)" stroke-width="2" stroke-linecap="round"/></svg><p>Sin resultados para "${q}"</p><div class="so-hint">Prueba con otro código o nombre</div></div>`;
+    cont.innerHTML=`<div class="so-empty" style="grid-column:1/-1;"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke="rgba(255,255,255,.15)" stroke-width="2" fill="none"/><path d="m21 21-4.35-4.35" stroke="rgba(255,255,255,.15)" stroke-width="2" stroke-linecap="round"/></svg><p>Sin resultados para "${_e(q)}"</p><div class="so-hint">Prueba con otro código o nombre</div></div>`;
     return;
   }
   cont.innerHTML=results.slice(0,12).map(p=>`
     <div class="so-card">
-      <div class="so-card-img">${p.img?`<img src="${p.img}" alt="${p.name}">`:`<svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg>`}</div>
+      <div class="so-card-img">${p.img?`<img src="${_e(_mini(p.img))}" alt="${_e(p.name)}" loading="lazy" decoding="async">`:`<svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="rgba(255,255,255,.2)" stroke-width="1.5" fill="none"/></svg>`}</div>
       <div class="so-card-body">
-        ${p.code?`<div class="so-card-code">${p.code}</div>`:''}
-        <div class="so-card-name">${p.name||'Repuesto'}</div>
-        <div class="so-card-brand">${p.brandName||''}</div>
+        ${p.code?`<div class="so-card-code">${_e(p.code)}</div>`:''}
+        <div class="so-card-name">${_e(p.name||'Repuesto')}</div>
+        <div class="so-card-brand">${_e(p.brandName||'')}</div>
       </div>
-      <button class="so-card-add" onclick="addToCart(${p.brandId},${p.id});showCartNotif('${(p.name||'Repuesto').replace(/'/g,"\'")}')">+ AGREGAR A COTIZACIÓN</button>
-    </div>`).join('');
+      <button class="so-card-add" onclick="addToCartFromCard(${+p.brandId},${+p.id})">+ AGREGAR A COTIZACIÓN</button>
+    </div>`).join('')
+    +(results.length>12?`<div class="so-mas"><span>Se muestran 12 de ${results.length} resultados</span><button type="button" onclick="soVerTodos()">Ver los ${results.length}</button></div>`:'');
 }
 
 // ============ CART ============
@@ -2943,18 +3046,18 @@ function renderCart(){
   }
   body.innerHTML=cart.map(c=>`
     <div class="cart-item">
-      ${c.img?`<div class="ci-img"><img src="${c.img}" alt="${c.name}"></div>`:`<div class="ci-img-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#ccc" stroke-width="1.5" fill="none"/></svg></div>`}
+      ${c.img?`<div class="ci-img"><img src="${_e(_mini(c.img))}" alt="${_e(c.name)}"></div>`:`<div class="ci-img-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#ccc" stroke-width="1.5" fill="none"/></svg></div>`}
       <div class="ci-info">
-        ${c.code?`<div class="ci-code">${c.code}</div>`:''}
-        <div class="ci-name">${c.name||'Repuesto'}</div>
-        <div class="ci-brand">${c.brandName||''}</div>
+        ${c.code?`<div class="ci-code">${_e(c.code)}</div>`:''}
+        <div class="ci-name">${_e(c.name||'Repuesto')}</div>
+        <div class="ci-brand">${_e(c.brandName||'')}</div>
         <div class="ci-qty">
           <button onclick="updateQty(${c.prodId},-1)">−</button>
           <input type="number" min="1" value="${c.qty}" onchange="setQty(${c.prodId},this.value)" oninput="setQty(${c.prodId},this.value)">
           <button onclick="updateQty(${c.prodId},1)">+</button>
           <span style="font-size:11px;color:#bbb;margin-left:4px;">unid.</span>
         </div>
-        <textarea class="ci-obs" rows="2" placeholder="Observación (opcional)..." oninput="setObs(${c.prodId},this.value)">${c.obs||''}</textarea>
+        <textarea class="ci-obs" rows="2" placeholder="Observación (opcional)..." oninput="setObs(${c.prodId},this.value)">${_e(c.obs||'')}</textarea>
       </div>
       <button class="ci-remove" onclick="removeFromCart(${c.prodId})" title="Eliminar">✕</button>
     </div>`).join('');
@@ -2980,12 +3083,12 @@ function openQuoteModal(){
   document.getElementById('qm-body').style.display='block';
   document.getElementById('qm-items-list').innerHTML=cart.map(c=>`
     <div class="qm-item">
-      ${c.img?`<div class="qm-item-img"><img src="${c.img}" alt="${c.name}"></div>`:`<div class="qm-item-img-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#ccc" stroke-width="1.5" fill="none"/></svg></div>`}
+      ${c.img?`<div class="qm-item-img"><img src="${_e(_mini(c.img))}" alt="${_e(c.name)}"></div>`:`<div class="qm-item-img-ph"><svg viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 16M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="#ccc" stroke-width="1.5" fill="none"/></svg></div>`}
       <div class="qm-item-info">
-        ${c.code?`<div class="qm-item-code">${c.code}</div>`:''}
-        <div class="qm-item-name">${c.name||'Repuesto'}</div>
-        <div class="qm-item-brand">${c.brandName||''}</div>
-        ${c.obs?`<div style="font-size:11px;color:#aaa;margin-top:2px;">Obs: ${c.obs}</div>`:''}
+        ${c.code?`<div class="qm-item-code">${_e(c.code)}</div>`:''}
+        <div class="qm-item-name">${_e(c.name||'Repuesto')}</div>
+        <div class="qm-item-brand">${_e(c.brandName||'')}</div>
+        ${c.obs?`<div style="font-size:11px;color:#aaa;margin-top:2px;">Obs: ${_e(c.obs)}</div>`:''}
       </div>
       <div class="qm-item-qty">×${c.qty}</div>
     </div>`).join('');
