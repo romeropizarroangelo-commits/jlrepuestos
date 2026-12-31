@@ -281,6 +281,11 @@ input[type=file]{display:none;}
     <div class="page" id="page-slider">
       <div class="page-title">PORTADA <span>/ SLIDER</span></div>
       <p class="page-sub">Las 3 imágenes principales de la portada</p>
+      <div class="card" id="encargo-2027" style="border:2px dashed #3f76b3;">
+        <div class="card-title">CATÁLOGO, BROCHURE Y PORTADAS 2027</div>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:#d0d0d0;">Pone de una vez las tres portadas nuevas y los datos del Catálogo y del Brochure 2027. No guarda solo: después pulsa «GUARDAR CAMBIOS EN LA WEB».</p>
+        <button class="apply-btn full" style="background:#1a3a5c;" onclick="ponerEncargo2027()">🖼 PONER PORTADAS Y DATOS 2027</button>
+      </div>
       <div id="slides-editor-admin"></div>
       <button class="apply-btn full green" onclick="saveAll()">☁ GUARDAR CAMBIOS EN LA WEB</button>
     </div>
@@ -444,7 +449,8 @@ input[type=file]{display:none;}
         <div class="card-title">Redes sociales</div>
         <div class="fg"><label>Facebook URL</label><input type="url" id="g-fb" value="https://facebook.com"></div>
         <div class="fg"><label>Instagram URL</label><input type="url" id="g-ig" value="https://instagram.com"></div>
-        <div class="fg"><label>YouTube URL</label><input type="url" id="g-yt" value="https://youtube.com"></div>
+        <!-- YouTube: la web ya no muestra ese icono (pedido del dueño, 31/12/2026). El campo queda oculto para conservar el dato. -->
+        <div class="fg" style="display:none"><label>YouTube URL</label><input type="url" id="g-yt" value="https://youtube.com"></div>
         <div class="fg"><label>WhatsApp número (ej: 51972119725)</label><input type="text" id="g-wa" value="51972119725"></div>
       </div>
       <div class="card">
@@ -747,6 +753,7 @@ function buildSlidesEditor(){
 }
 async function handleSlide(n,inp){
   if(!inp.files[0])return;
+  if(!_jlListo()){ if('value' in inp) inp.value=''; return; }
   const src = await readFile(inp.files[0], 1600, 900, 0.82);   // portada: 16:9 a buen tamaño
   slideImgs[n]=src;
   const fname=document.getElementById('s'+n+'-fname');
@@ -871,6 +878,7 @@ function recomprimir(dataUrl, maxLado, calidad){
 
 // Optimiza TODAS las fotos de productos para que pesen menos
 async function optimizarFotos(){
+  if(!_jlListo()) return;
   setStatus('loading','Optimizando fotos...');
   toast('Optimizando todas las fotos, espera...');
   let count=0, antes=0, despues=0;
@@ -947,6 +955,7 @@ function _repMezclar(actuales, lista){
   return { marcas: salida, conservados };
 }
 async function importarRepuestos(){
+  if(!_jlListo()) return;
   try{
     setStatus('loading', 'Leyendo los repuestos...');
     const leer = u => fetch(u + '?v=' + Date.now()).then(r => { if(!r.ok) throw new Error(u + ': ' + r.status); return r.json(); });
@@ -1319,6 +1328,7 @@ function buildConfig(){
 }
 
 async function saveAll(){
+  if(!_jlListo()) return;
   setStatus('loading','Preparando fotos...');
   let pbar = document.getElementById('save-progress-bar');
   if(!pbar){
@@ -1411,7 +1421,27 @@ function applyConfig(c){
   loadBrochure(c.brochure);
 }
 
+// Hasta que termina de llegar el contenido de la base no se puede subir, importar ni guardar: lo que se cambiaba
+// antes se perdía sin aviso al llegar la carga, y un GUARDAR a destiempo podía dejar la web en blanco.
+let _jlCargado = false, _jlCargaFallo = false;
+function _jlListo(){
+  if(_jlCargado) return true;
+  toast(_jlCargaFallo ? 'No se pudo cargar tu contenido. Vuelve a cargar la página antes de cambiar o guardar algo.' : 'Espera unos segundos: todavía se está cargando tu contenido.', '#cc0000');
+  return false;
+}
+function _jlTelon(html){
+  let t = document.getElementById('jl-telon');
+  if(!html){ if(t) t.remove(); return; }
+  if(!t){
+    t = document.createElement('div'); t.id = 'jl-telon'; t.setAttribute('role','status');
+    t.style.cssText = 'position:fixed;inset:0;z-index:99990;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:Barlow,Arial,sans-serif;color:#111;';
+    document.body.appendChild(t);
+  }
+  t.innerHTML = html;
+}
 async function loadAll(){
+  _jlCargado = false; _jlCargaFallo = false;
+  _jlTelon('<strong style="font-size:22px;">Cargando tu contenido…</strong><span style="font-size:15px;color:#555;">Espera unos segundos antes de cambiar algo.</span>');
   setStatus('loading','Cargando desde Firebase...');
   try{
     const snap = await db.ref(SITE_REF).get();
@@ -1423,9 +1453,42 @@ async function loadAll(){
       setStatus('idle','Sin datos aún en Firebase');
       toast('Sin datos guardados aún');
     }
+    _jlCargado = true; _jlTelon('');
   } catch(e){
+    _jlCargaFallo = true;
     setStatus('error','Error Firebase: '+e.message);
     toast('Error al cargar: '+e.message,'#cc0000');
+    _jlTelon('<strong style="font-size:22px;color:#cc0000;">No se pudo cargar tu contenido</strong><span style="font-size:15px;color:#555;max-width:520px;">Vuelve a cargar la página. Mientras salga este aviso no se puede guardar, para no borrar lo que ya tienes en la web.</span><button type="button" onclick="location.reload()" style="margin-top:6px;padding:12px 26px;border:0;border-radius:8px;background:#cc0000;color:#fff;font-weight:700;font-size:15px;cursor:pointer;">VOLVER A CARGAR</button>');
+  }
+}
+
+// Encargo «Catálogo 2027, Brochure 2027 y portadas nuevas»: deja en el panel, SIN guardar, las tres portadas
+// (por el mismo camino que si se subieran a mano) y los ocho datos de «Catálogo & Brochure».
+async function ponerEncargo2027(){
+  if(!_jlListo()) return false;
+  try{
+    setStatus('loading','Trayendo las portadas nuevas...');
+    for(const n of [1,2,3]){
+      const r = await fetch('img/portadas-2027/portada-'+n+'.jpg?v='+Date.now());
+      if(!r.ok) throw new Error('portada '+n+': '+r.status);
+      slideImgs[n] = '';
+      await handleSlide(n, { files:[ new File([await r.blob()], 'portada-'+n+'.jpg', {type:'image/jpeg'}) ] });
+      if(!slideImgs[n] || slideImgs[n].length < 1000) throw new Error('la portada '+n+' no se pudo leer');
+    }
+    const datos = {
+      'ct-t':'Catálogo de Repuestos 2027', 'ct-d':'Repuestos para camiones europeos y americanos, ordenados por marca, con foto y código.',
+      'ct-tag':'PDF · 19 MB', 'ct-url':'https://jlrepuestos.com/descargas/JL-Repuestos-Catalogo-2027.pdf',
+      'br-t':'Brochure Corporativo 2027', 'br-d':'Quiénes somos, las marcas que manejamos y cómo atendemos a tu flota.',
+      'br-tag':'PDF · 7 MB', 'br-url':'https://jlrepuestos.com/descargas/JL-Repuestos-Brochure-2027.pdf'
+    };
+    for(const id in datos){ const el = document.getElementById(id); if(!el) throw new Error('falta el campo '+id); el.value = datos[id]; }
+    setStatus('ok','Portadas y datos 2027 listos, sin guardar');
+    toast('✓ Portadas y datos 2027 puestos. Ahora pulsa GUARDAR CAMBIOS EN LA WEB');
+    return true;
+  }catch(e){
+    setStatus('error','No se pudo: '+e.message);
+    toast('Error: '+e.message, '#cc0000');
+    return false;
   }
 }
 
