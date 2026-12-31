@@ -747,7 +747,7 @@ function buildSlidesEditor(){
 }
 async function handleSlide(n,inp){
   if(!inp.files[0])return;
-  const src = await readFile(inp.files[0], 1400, 800, 0.72);
+  const src = await readFile(inp.files[0], 1600, 900, 0.82);   // portada: 16:9 a buen tamaño
   slideImgs[n]=src;
   const fname=document.getElementById('s'+n+'-fname');
   if(fname){fname.textContent='✓ '+inp.files[0].name;fname.parentElement.parentElement.style.borderColor='#25a244';}
@@ -890,7 +890,7 @@ async function optimizarFotos(){
     }
   }
   // Slides también
-  for(let i=1;i<=3;i++){ if(slideImgs[i]){ slideImgs[i]=await recomprimir(slideImgs[i],1200,0.65); } }
+  for(let i=1;i<=3;i++){ if(slideImgs[i] && slideImgs[i].length > 520000){ slideImgs[i]=await recomprimir(slideImgs[i],1600,0.8); } }
   // Camiones
   for(const t of trucksData){ if(t.img){ t.img=await recomprimir(t.img,700,0.65); } }
   const mbAntes=(antes/1048576).toFixed(1), mbDesp=(despues/1048576).toFixed(1);
@@ -1338,7 +1338,7 @@ async function saveAll(){
       if(p.img && p.img.length > 120000){ p.img = await recomprimir(p.img, 600, 0.6); }
     }
   }
-  for(let i=1;i<=3;i++){ if(slideImgs[i] && slideImgs[i].length > 300000){ slideImgs[i] = await recomprimir(slideImgs[i], 1200, 0.62); } }
+  for(let i=1;i<=3;i++){ if(slideImgs[i] && slideImgs[i].length > 520000){ slideImgs[i] = await recomprimir(slideImgs[i], 1600, 0.8); } }
   for(const t of trucksData){ if(t.img && t.img.length > 150000){ t.img = await recomprimir(t.img, 700, 0.62); } }
   pbar.style.width = '10%';
 
