@@ -3422,7 +3422,7 @@ function applyPublicConfig(c){
   // Catalog
   _set('ct-title',g.ctT);_set('ct-desc',g.ctD);_set('ct-tag-el',g.ctTag);
   _set('br-title',g.brT);_set('br-desc',g.brD);_set('br-tag-el',g.brTag);
-  // Los PDF viven en /descargas. Una ruta de la computadora (file:///C:/...) no le abre a ningún visitante: se ignora.
+  // Los PDF viven en /descargas. Una ruta de la computadora de quien edita el panel no le abre a ningún visitante: se ignora.
   const _doc=u=>/^(https?:\/\/|\/?descargas\/)/i.test(u||'')?u:'';
   if(_doc(g.ctUrl))['cat-ver','cat-dl','cat-tapa'].forEach(id=>_href(id,g.ctUrl));
   if(_doc(g.brUrl))['bro-ver','bro-dl','bro-tapa'].forEach(id=>_href(id,g.brUrl));
