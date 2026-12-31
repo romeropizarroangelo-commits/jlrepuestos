@@ -3519,12 +3519,15 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 (function(){
   const obs = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      if(e.isIntersecting){
+      // Aparece cuando asoma el 10 % del bloque. Si el bloque es mucho más alto que la pantalla (Productos en el celular),
+      // ese 10 % puede no caber nunca: entonces basta con que ya ocupe un cuarto de la pantalla.
+      const pantalla=(e.rootBounds&&e.rootBounds.height)||window.innerHeight;
+      if(e.isIntersecting&&(e.intersectionRatio>=0.1||e.intersectionRect.height>=pantalla*0.25)){
         e.target.classList.add('visible');
         obs.unobserve(e.target);
       }
     });
-  }, {threshold: 0.1});
+  }, {threshold: [0,0.01,0.02,0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.1]});
   document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale').forEach(function(el){
     obs.observe(el);
   });
