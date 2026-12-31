@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libro de Reclamaciones | JL Repuestos</title>
+<meta name="description" content="Libro de Reclamaciones virtual de JL REPUESTOS E IMPORTACIONES S.A.C., RUC 20602379061.">
+<link rel="canonical" href="https://jlrepuestos.com/libro-de-reclamaciones.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#0B0D10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#CC0000;--rojo-2:#A30000;--tinta:#111418;--gris:#565E68;--linea:#D5DAE0;--fondo:#F4F5F7;}
+*{box-sizing:border-box;margin:0;padding:0;}
+[hidden]{display:none !important;}
+body{font-family:'Barlow',Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--tinta);background:var(--fondo);}
+.barra{background:#0B0D10;border-bottom:4px solid var(--rojo);padding:12px 20px;}
+.barra>div{max-width:860px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.barra .logo{display:flex;background:#fff;border-radius:40px;padding:7px 18px;}
+.barra .logo img{display:block;height:30px;width:auto;}
+.barra .volver{color:#fff;font-weight:600;font-size:15px;text-decoration:none;padding:10px 0;}
+.barra .volver:hover{text-decoration:underline;}
+main{max-width:860px;margin:0 auto;padding:40px 20px 72px;}
+h1,h2,legend,.boton{font-family:'Barlow Condensed','Barlow',Arial,sans-serif;}
+h1{font-weight:800;font-size:44px;line-height:1.05;text-transform:uppercase;}
+.empresa{margin:12px 0 18px;color:var(--gris);}
+.empresa b{color:var(--tinta);}
+.intro{max-width:64ch;margin-bottom:28px;}
+form,.hoja{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:30px;}
+fieldset{border:0;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid var(--linea);}
+legend{font-weight:800;font-size:23px;margin-bottom:14px;}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;}
+.fila.doc{grid-template-columns:170px 1fr;}
+.campo{display:block;margin-bottom:16px;}
+.campo>span{display:block;font-weight:600;font-size:15px;margin-bottom:6px;}
+.campo small{font-weight:400;font-size:14px;color:var(--gris);}
+input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid #8B939D;border-radius:8px;padding:11px 13px;min-height:48px;}
+textarea{resize:vertical;}
+:focus-visible{outline:3px solid #1B5FC1;outline-offset:2px;}
+[aria-invalid=true]{border-color:var(--rojo) !important;box-shadow:0 0 0 1px var(--rojo);}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.opcion,.casilla{display:flex;gap:12px;align-items:flex-start;cursor:pointer;}
+.opcion{border:1.5px solid #8B939D;border-radius:10px;padding:13px 15px;}
+.opcion:has(input:checked){border-color:var(--rojo);box-shadow:0 0 0 1px var(--rojo);background:#FFF6F5;}
+.opcion b{display:block;}
+.opcion span span{font-size:14.5px;color:var(--gris);}
+input[type=radio],input[type=checkbox]{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--rojo);}
+.casilla{margin:4px 0 14px;}
+.grupo{font-weight:600;font-size:15px;margin-bottom:8px;}
+.trampa{position:absolute;left:-9999px;}
+.error{background:#FDECEA;border:1px solid #E5A19B;color:#7A0000;border-radius:8px;padding:12px 15px;margin-bottom:16px;font-weight:600;}
+.boton{display:inline-block;border:0;border-radius:9px;background:var(--rojo);color:#fff;font-weight:800;font-size:19px;letter-spacing:.4px;padding:14px 28px;min-height:52px;cursor:pointer;text-decoration:none;}
+.boton:hover{background:var(--rojo-2);}
+.boton[disabled]{background:#6B727B;cursor:default;}
+.boton.claro{background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 1.5px #8B939D;}
+.notas{margin-top:22px;font-size:14.5px;color:var(--gris);}
+.notas p+p{margin-top:8px;}
+.lista{background:#EAF6EE;border:1px solid #9CCFAE;border-radius:14px;padding:24px 28px;margin-bottom:22px;}
+.lista h2{font-weight:800;font-size:28px;line-height:1.15;margin-bottom:6px;}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;}
+.hoja header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid var(--tinta);padding-bottom:12px;margin-bottom:14px;}
+.hoja h2{font-weight:800;font-size:24px;}
+.hoja table{width:100%;border-collapse:collapse;font-size:15px;}
+.hoja th,.hoja td{border:1px solid var(--linea);padding:7px 10px;text-align:left;vertical-align:top;overflow-wrap:anywhere;}
+.hoja th[colspan]{background:#F0F1F3;}
+.hoja tbody th:not([colspan]){width:32%;font-weight:500;color:var(--gris);}
+.hoja td{white-space:pre-line;}
+@media(max-width:640px){
+  main{padding:28px 16px 56px;}
+  h1{font-size:35px;}
+  form,.hoja{padding:20px 16px;}
+  .fila,.opciones{grid-template-columns:1fr;}
+  .fila.doc{grid-template-columns:128px 1fr;gap:0 12px;}
+  .boton{width:100%;text-align:center;}
+  .hoja header{flex-direction:column;gap:8px;}
+  .barra .logo img{height:25px;}
+}
+@media print{
+  body{background:#fff;font-size:12px;}
+  .barra,.lista,#cabecera,.acciones{display:none !important;}
+  main{padding:0;max-width:none;}
+  .hoja{border:0;padding:0;}
+  .hoja table{font-size:12px;}
+}
+</style>
+</head>
+<body>
+<div class="barra"><div>
+  <a class="logo" href="/"><img src="/logo-jl.png" alt="JL Repuestos e Importaciones"></a>
+  <a class="volver" href="/">Volver a la web</a>
+</div></div>
+
+<main>
+  <div id="cabecera">
+    <h1>Libro de Reclamaciones</h1>
+    <p class="empresa"><b>JL REPUESTOS E IMPORTACIONES S.A.C.</b><br>RUC 20602379061<br>Av. Nicolás Arriola 1417, La Victoria, Lima</p>
+    <p class="intro">Registra aquí tu reclamo o tu queja. Al enviarla, tu hoja recibe un número y te llega una copia por correo. Te respondemos en un plazo máximo de 15 días hábiles.</p>
+  </div>
+
+  <form id="hoja-form" novalidate>
+    <fieldset>
+      <legend>1. Tus datos</legend>
+      <label class="campo"><span>Nombre completo</span><input type="text" name="nombre" autocomplete="name" maxlength="150"></label>
+      <div class="fila doc">
+        <label class="campo"><span>Documento</span><select name="tipoDocumento"><option>DNI</option><option value="CE">C. extranjería</option><option>Pasaporte</option><option>RUC</option></select></label>
+        <label class="campo"><span>Número</span><input type="text" name="numeroDocumento" autocomplete="off" maxlength="20"></label>
+      </div>
+      <div class="fila">
+        <label class="campo"><span>Correo</span><input type="email" name="correo" autocomplete="email" maxlength="150"></label>
+        <label class="campo"><span>Teléfono <small>(opcional)</small></span><input type="tel" name="telefono" autocomplete="tel" maxlength="30"></label>
+      </div>
+      <label class="campo"><span>Domicilio</span><input type="text" name="domicilio" autocomplete="street-address" maxlength="250"></label>
+      <p class="grupo" id="g-respuesta">¿Cómo quieres recibir la respuesta?</p>
+      <div class="opciones" role="radiogroup" aria-labelledby="g-respuesta">
+        <label class="opcion"><input type="radio" name="respuesta" value="correo" checked><span><b>Por correo electrónico</b></span></label>
+        <label class="opcion"><input type="radio" name="respuesta" value="carta"><span><b>Por carta a mi domicilio</b></span></label>
+      </div>
+      <label class="casilla"><input type="checkbox" name="esMenor"><span>Soy menor de edad</span></label>
+      <label class="campo" id="c-apoderado" hidden><span>Padre, madre o apoderado <small>(nombre, documento, domicilio, teléfono y correo)</small></span><textarea name="apoderado" rows="3" maxlength="400"></textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Lo que compraste o contrataste</legend>
+      <div class="fila">
+        <label class="campo"><span>Tipo</span><select name="bien"><option>Producto</option><option>Servicio</option></select></label>
+        <label class="campo"><span>Monto reclamado en soles <small>(opcional)</small></span><input type="text" name="monto" inputmode="decimal" placeholder="350.00" maxlength="15"></label>
+      </div>
+      <label class="campo"><span>Descripción <small>(repuesto, código o número de comprobante)</small></span><input type="text" name="descripcion" maxlength="500"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Tu reclamo o queja</legend>
+      <div class="opciones" role="radiogroup" aria-label="Tipo de hoja">
+        <label class="opcion"><input type="radio" name="tipo" value="reclamo"><span><b>Reclamo</b><span>No estás conforme con el producto o el servicio.</span></span></label>
+        <label class="opcion"><input type="radio" name="tipo" value="queja"><span><b>Queja</b><span>No estás conforme con la atención que recibiste.</span></span></label>
+      </div>
+      <label class="campo"><span>¿Qué pasó?</span><textarea name="detalle" rows="6" maxlength="3000"></textarea></label>
+      <label class="campo"><span>¿Qué solución pides? <small>(opcional)</small></span><textarea name="pedido" rows="3" maxlength="1500"></textarea></label>
+      <label class="casilla"><input type="checkbox" name="conforme"><span>Confirmo que mis datos son verdaderos y que estoy conforme con lo escrito en esta hoja.</span></label>
+    </fieldset>
+
+    <input class="trampa" type="text" name="sitioWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="error" id="error" role="alert" hidden></p>
+    <button class="boton" type="submit" id="enviar">Registrar mi hoja</button>
+
+    <div class="notas">
+      <p>La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.</p>
+      <p>El proveedor debe dar respuesta en un plazo no mayor a quince (15) días hábiles improrrogables.</p>
+      <p>Usamos tus datos solo para atender esta hoja y responderte.</p>
+    </div>
+  </form>
+
+  <section id="hecha" hidden>
+    <div class="lista" role="status">
+      <h2 id="h-titulo" tabindex="-1"></h2>
+      <p id="h-correo"></p>
+      <div class="acciones"><button class="boton" type="button" onclick="window.print()">Imprimir o guardar en PDF</button><a class="boton claro" href="/">Volver a la web</a></div>
+    </div>
+    <article class="hoja">
+      <header><div><h2>Hoja de Reclamación</h2><b id="h-numero"></b><br><span id="h-fecha"></span></div>
+        <div><b>JL REPUESTOS E IMPORTACIONES S.A.C.</b><br>RUC 20602379061<br>Av. Nicolás Arriola 1417, La Victoria, Lima</div></header>
+      <table><tbody id="h-tabla"></tbody></table>
+      <div class="notas">
+        <p><b>Reclamo:</b> disconformidad relacionada a los productos o servicios. <b>Queja:</b> disconformidad no relacionada a los productos o servicios; o malestar o descontento respecto a la atención al público.</p>
+        <p>La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.</p>
+        <p>El proveedor debe dar respuesta en un plazo no mayor a quince (15) días hábiles improrrogables.</p>
+      </div>
+    </article>
+  </section>
+</main>
+
+<script>
+/* Dirección del registro en Google (Apps Script, termina en /exec). El código está fuera de este repositorio. */
+const LIBRO_URL = 'https://script.google.com/macros/s/AKfycbxjyGj0XRylbCSB0RdWv18i2ro0lBXKBvt1fD4EVZFqBHBTMqyAULT8tiSX0YpfH_FMzg/exec';
+const CORREO = 'aromero@jlrepuestos.com';
+
+const form = document.getElementById('hoja-form');
+const error = document.getElementById('error');
+const boton = document.getElementById('enviar');
+const clave = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2);
+
+form.esMenor.addEventListener('change', () => { document.getElementById('c-apoderado').hidden = !form.esMenor.checked; });
+form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); });
+
+function avisar(mensaje, campo) {
+  error.textContent = mensaje;
+  error.hidden = false;
+  form.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid'));
+  const el = campo && form.querySelector('[name="' + campo + '"]');
+  if (el) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+}
+
+function leer() {
+  const v = {};
+  for (const n of ['nombre', 'tipoDocumento', 'numeroDocumento', 'correo', 'telefono', 'domicilio', 'apoderado', 'bien', 'monto', 'descripcion', 'detalle', 'pedido', 'sitioWeb']) v[n] = form[n].value.trim();
+  v.respuesta = form.respuesta.value;
+  v.tipo = form.tipo.value;
+  v.esMenor = form.esMenor.checked;
+  v.conforme = form.conforme.checked;
+  if (!v.esMenor) v.apoderado = '';
+  v.clave = clave;
+  return v;
+}
+
+/* Mismas reglas que valida el registro. */
+function revisar(v) {
+  if (!v.nombre) return ['Escribe tu nombre completo.', 'nombre'];
+  if (v.tipoDocumento === 'DNI' && !/^\d{8}$/.test(v.numeroDocumento)) return ['El DNI tiene 8 números.', 'numeroDocumento'];
+  if (v.tipoDocumento === 'RUC' && !/^\d{11}$/.test(v.numeroDocumento)) return ['El RUC tiene 11 números.', 'numeroDocumento'];
+  if (!/^[A-Za-z0-9-]{5,20}$/.test(v.numeroDocumento)) return ['Revisa el número de documento.', 'numeroDocumento'];
+  if (v.correo && !/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[A-Za-z]{2,}$/.test(v.correo)) return ['Revisa el correo.', 'correo'];
+  if (v.respuesta === 'correo' && !v.correo) return ['Escribe tu correo para poder responderte.', 'correo'];
+  if (v.respuesta === 'carta' && !v.domicilio) return ['Escribe tu domicilio para poder enviarte la carta.', 'domicilio'];
+  if (v.esMenor && !v.apoderado) return ['Escribe los datos de tu padre, madre o apoderado.', 'apoderado'];
+  if (v.monto && !/^\d{1,9}(\.\d{1,2})?$/.test(v.monto.replace(/,/g, ''))) return ['Escribe el monto solo con números, por ejemplo 350.00.', 'monto'];
+  if (!v.tipo) return ['Elige si es un reclamo o una queja.', 'tipo'];
+  if (!v.detalle) return ['Cuéntanos qué pasó.', 'detalle'];
+  if (!v.conforme) return ['Marca la casilla para confirmar tu hoja.', 'conforme'];
+  return null;
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = leer();
+  const mal = revisar(v);
+  if (mal) { avisar(mal[0], mal[1]); return; }
+  if (!LIBRO_URL) { avisar('El registro en línea no está disponible en este momento. Tu hoja no se ha guardado: envíala a ' + CORREO + '.'); return; }
+  error.hidden = true;
+  boton.disabled = true;
+  boton.textContent = 'Registrando…';
+  try {
+    // text/plain evita la consulta previa del navegador, que Apps Script no responde.
+    const r = await fetch(LIBRO_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(v) });
+    const d = await r.json();
+    if (d.ok && d.numero) mostrar(v, d); else avisar(d.mensaje || 'No pudimos registrar tu hoja. Vuelve a intentarlo.', d.campo);
+  } catch (err) {
+    avisar('No pudimos confirmar el registro. Revisa tu internet y vuelve a intentarlo: si ya se guardó, no se duplica. También puedes escribir a ' + CORREO + '.');
+  } finally {
+    boton.disabled = false;
+    boton.textContent = 'Registrar mi hoja';
+  }
+});
+
+function mostrar(v, d) {
+  const $ = id => document.getElementById(id);
+  $('h-titulo').textContent = (v.tipo === 'reclamo' ? 'Reclamo registrado' : 'Queja registrada') + ': N.º ' + d.numero;
+  $('h-correo').textContent = (d.constanciaEnviada ? 'Te enviamos una copia a ' + v.correo + '.' : 'Imprime o guarda esta hoja: es tu constancia.') + ' Te responderemos en un plazo máximo de 15 días hábiles.';
+  $('h-numero').textContent = 'N.º ' + d.numero;
+  $('h-fecha').textContent = 'Registrada el ' + d.fecha;
+  const filas = [
+    ['1. Identificación del consumidor reclamante'], ['Nombre', v.nombre], [v.tipoDocumento, v.numeroDocumento], ['Domicilio', v.domicilio], ['Teléfono', v.telefono], ['Correo', v.correo],
+    ...(v.esMenor ? [['Padre, madre o apoderado', v.apoderado]] : []),
+    ['2. Identificación del bien contratado'], ['Tipo', v.bien], ['Monto reclamado', v.monto && 'S/ ' + v.monto], ['Descripción', v.descripcion],
+    ['3. Detalle de la reclamación y pedido del consumidor'], ['Tipo', v.tipo === 'reclamo' ? 'Reclamo' : 'Queja'], ['Detalle', v.detalle], ['Pedido', v.pedido], ['Respuesta por', v.respuesta], ['Conformidad', 'El consumidor confirmó los términos de esta hoja al registrarla.'],
+    ['4. Observaciones y acciones adoptadas por el proveedor'], ['Respuesta', '']
+  ];
+  const cuerpo = $('h-tabla');
+  cuerpo.textContent = '';
+  for (const [k, x] of filas) {
+    const tr = cuerpo.insertRow();
+    const th = document.createElement('th');
+    th.textContent = k;
+    tr.appendChild(th);
+    if (/^\d\./.test(k)) th.colSpan = 2; else { th.scope = 'row'; tr.insertCell().textContent = x || '—'; }
+  }
+  document.title = 'Hoja de Reclamación ' + d.numero;
+  form.hidden = true;
+  $('cabecera').hidden = true;
+  $('hecha').hidden = false;
+  window.scrollTo(0, 0);
+  $('h-titulo').focus({ preventScroll: true });
+}
+</script>
+</body>
+</html>
