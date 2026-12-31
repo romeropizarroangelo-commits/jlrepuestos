@@ -17,6 +17,13 @@ function _jlPedir(k){
 }
 var _jlMarcaVigente = _jlPedir('savedAt');
 _jlMarcaVigente.catch(function(){});   // el fallo se atiende en el arranque
+/* El catálogo (productos, marcas y camiones) también viene escrito: un archivo liviano con los textos y
+   cada foto como archivo aparte en img/cat/. Se pide ya. En la base pesa varios MB porque lleva las fotos dentro. */
+var _JL_CATALOGO = {"archivo":"datos/catalogo.json?v=e46b8edf2e","marca":"2026-07-02T22:10:35.580Z"};   // FIN-CATALOGO  (lo escribe herramientas/hornear-portada.mjs)
+var _jlCatalogoEscrito = _JL_CATALOGO.archivo
+  ? fetch(_JL_CATALOGO.archivo).then(function(r){ if(!r.ok) throw new Error('catálogo: ' + r.status); return r.json(); })
+  : Promise.reject(new Error('la página no trae catálogo escrito'));
+_jlCatalogoEscrito.catch(function(){});   // el fallo se atiende en el arranque
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JL Repuestos | Repuestos para línea pesada en Lima, Perú</title>
@@ -1503,9 +1510,10 @@ setTimeout(hideLoader, 7000);
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <script>
 /* CONTENIDO EN VIVO (Firebase). La conexión se abre ya, mientras el resto de la página termina de bajar,
-   y trae lo que no viene escrito en la página, por partes y en el orden en que se ve: ubicación y
-   brochure (livianos) y después productos, marcas y camiones, que pesan varios MB.
+   y trae lo liviano que no viene escrito en la página: ubicación y brochure.
    «savedAt» avisa en vivo cuando se guarda algo desde el panel.
+   Productos, marcas y camiones pesan varios MB en la base (llevan las fotos dentro): la página los toma del
+   archivo escrito y solo los pide por aquí si ese archivo falta o si se guardó algo después de escribirlo.
    Lo que llega antes de que la página esté armada espera en la cola. */
 const _fbConfig = {
   apiKey: "AIzaSyAfhZmPh28_GsH1O0zq0SoqwbuO0C6EzX4",
@@ -1524,14 +1532,22 @@ function _jlHuella(s){ return s.length + ':' + s.slice(-40); }
 const _jlCola = [];
 let _db = null, _jlRecibe = null;
 function _jlEntrega(k, v, err){ if(_jlRecibe) _jlRecibe(k, v, err); else _jlCola.push([k, v, err]); }
+function _jlEscuchar(k){
+  _db.ref(_REF + '/' + k).on('value',
+    function(s){ _jlEntrega(k, s.exists() ? s.val() : null); },
+    function(e){ _jlEntrega(k, null, e); });
+}
+let _jlVivo = false;
+function _jlCatalogoEnVivo(){            // se puede llamar varias veces: solo la primera hace algo
+  if(_jlVivo) return;
+  _jlVivo = true;
+  if(!_db){ _jlEntrega('*', null, new Error('sin conexión en vivo')); return; }
+  try{ _JL_PESADAS.forEach(_jlEscuchar); }catch(e){ _jlEntrega('*', null, e); }
+}
 try{
   firebase.initializeApp(_fbConfig);
   _db = firebase.database();
-  ['ubicacion','brochure'].concat(_JL_PESADAS, ['savedAt']).forEach(function(k){
-    _db.ref(_REF + '/' + k).on('value',
-      function(s){ _jlEntrega(k, s.exists() ? s.val() : null); },
-      function(e){ _jlEntrega(k, null, e); });
-  });
+  ['ubicacion','brochure','savedAt'].forEach(_jlEscuchar);
 }catch(e){ _jlEntrega('*', null, e); }
 </script>
 
@@ -1711,7 +1727,7 @@ try{
   </div>
   <div class="brand-rail-wrap">
     <button class="brail-arrow left" id="brail-l" onclick="scrollBrands(-1)" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="brand-tabs" id="brand-tabs"><!--hueco:marcas--><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><!--/hueco:marcas--></div>
+    <div class="brand-tabs" id="brand-tabs"><!--hueco:marcas--><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><span class="jl-esq jl-esq-tab" aria-hidden="true"></span><!--/hueco:marcas--></div>
     <button class="brail-arrow right" id="brail-r" onclick="scrollBrands(1)" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div id="products-panels"><div class="products-grid" aria-hidden="true"><!--hueco:productos--><span class="jl-esq jl-esq-prod"></span><span class="jl-esq jl-esq-prod"></span><span class="jl-esq jl-esq-prod"></span><span class="jl-esq jl-esq-prod"></span><span class="jl-esq jl-esq-prod"></span><!--/hueco:productos--></div></div>
@@ -2644,7 +2660,7 @@ function applyBrands(){
 function renderBrandsTrack(){
   const mk=b=>{
     if(b.img){
-      return `<div class="marca-item" title="${b.name}"><div class="marca-item-inner"><img src="${b.img}" alt="${b.name}" style="${_sc(b)}"></div></div>`;
+      return `<div class="marca-item" title="${b.name}"><div class="marca-item-inner"><img src="${b.img}" alt="${b.name}" decoding="async" style="${_sc(b)}"></div></div>`;
     }
     return `<div class="marca-item" title="${b.name}"><div class="marca-item-inner"><div class="marca-txt" style="color:${b.color||'#222'};font-size:${b.size}px;">${b.name}</div></div></div>`;
   };
@@ -2694,7 +2710,7 @@ function applyTrucks(){
   if(!trucksData.length)return toast('Sin camiones');
   document.getElementById('trucks-grid').innerHTML=trucksData.map(t=>`
     <div class="truck-card">
-      <div class="truck-img">${t.img?`<img src="${t.img}" alt="${t.name}">`:`<div class="truck-ph"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zm15 5 7 4v4h-7V8zM4 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm11 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><p>${t.name}</p></div>`}</div>
+      <div class="truck-img">${t.img?`<img src="${t.img}" alt="${t.name}" loading="lazy" decoding="async">`:`<div class="truck-ph"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zm15 5 7 4v4h-7V8zM4 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm11 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg><p>${t.name}</p></div>`}</div>
       <div class="truck-info"><h3>${t.name||'Camión'}</h3><p>${t.desc||''}</p>${t.brand?`<span class="truck-badge">${t.brand}</span>`:''}</div>
     </div>`).join('');
   toast('Camiones actualizados');
@@ -3215,7 +3231,7 @@ function applyPublicConfig(c){
     if(grid){
       grid.innerHTML=c.trucks.map(t=>`
         <div class="truck-card">
-          <div class="truck-img">${t.img?`<img src="${t.img}" alt="${t.name}">`:`<div class="truck-ph"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zm15 5 7 4v4h-7V8z" stroke="#ccc" fill="none"/></svg></div>`}</div>
+          <div class="truck-img">${t.img?`<img src="${t.img}" alt="${t.name}" loading="lazy" decoding="async">`:`<div class="truck-ph"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1zm15 5 7 4v4h-7V8z" stroke="#ccc" fill="none"/></svg></div>`}</div>
           <div class="truck-info"><h3>${t.name||''}</h3><p>${t.desc||''}</p>${t.brand?`<span class="truck-badge">${t.brand}</span>`:''}</div>
         </div>`).join('');
     }
@@ -3295,16 +3311,57 @@ const _jlIrA = navScrollTo;
 navScrollTo = function(hash){ const fue = _jlIrA(hash); if(fue) _jlDestino = hash; return fue; };
 ['wheel','touchmove','keydown'].forEach(function(ev){ window.addEventListener(ev, function(){ _jlDestino = null; }, { passive: true }); });
 
-// Lo que entrega la conexión en vivo: cada parte del catálogo y los avisos de guardado del panel.
+// Firma de una parte del catálogo: su contenido en un orden fijo, con cada foto incrustada resumida a su
+// largo y su final. Sirve para saber si lo que llega de la base es lo mismo que ya se dibujó desde el archivo.
+// (hornear-portada.mjs usa estas dos mismas funciones, leídas de aquí: no cambiarles el nombre.)
+function _jlFirma(v){
+  if(v === null || v === undefined) return 'null';
+  if(typeof v === 'string') return (v.length > 256 && v.slice(0, 5) === 'data:') ? '"' + v.length + ':' + v.slice(-40) + '"' : JSON.stringify(v);
+  if(typeof v !== 'object') return JSON.stringify(v);
+  return '{' + Object.keys(v).filter(function(c){ return v[c] !== null && v[c] !== undefined; }).sort()
+    .map(function(c){ return JSON.stringify(c) + ':' + _jlFirma(v[c]); }).join(',') + '}';
+}
+function _jlHash(s){
+  let n = 2166136261;
+  for(let i = 0; i < s.length; i++){ n ^= s.charCodeAt(i); n = Math.imul(n, 16777619); }
+  return (n >>> 0).toString(36) + '.' + s.length;
+}
+const _jlFirmaPuesta = {};                // firma de cada parte dibujada desde el archivo escrito
+const _jlNada = function(){};
+
+// Dibuja el catálogo que viene escrito, igual que si lo hubiera entregado la base.
+function _jlPonerCatalogo(cat){
+  _JL_PESADAS.forEach(function(k){
+    if(_jlLlego[k]) return;                                  // la base contestó antes
+    _jlRecibir(k, cat[k] === undefined ? null : cat[k]);
+    if(cat.firmas && cat.firmas[k]) _jlFirmaPuesta[k] = cat.firmas[k];
+  });
+}
+// La base dice que una parte que estaba dibujada ya no tiene nada.
+function _jlVaciar(k){
+  if(k === 'prodBrands'){ prodBrands = []; renderProductsSection(); return; }
+  if(k === 'brands') brandsData = [];
+  (_JL_HUECOS[k] || []).forEach(function(id){ const el = document.getElementById(id); if(el) el.innerHTML = ''; });
+}
+
+// Lo que entrega la conexión en vivo (o el archivo escrito): cada parte del catálogo y los avisos de guardado del panel.
 function _jlRecibir(k, v, err){
   if(err){
     console.error('Error Firebase' + (k === '*' ? '' : ' (' + k + ')') + ':', err);
-    _jlSinCatalogo();
+    _jlCatalogoEscrito.then(_jlNada, _jlNada).then(_jlSinCatalogo);   // el aviso, solo en lo que tampoco vino escrito
     return;
   }
   if(k === 'savedAt'){
     _jlPonerAlDia(v).catch(function(e){ console.error('No se pudo traer la portada nueva:', e); });
+    if(v && v !== _JL_CATALOGO.marca) _jlCatalogoEnVivo();    // se guardó algo después de escribir el catálogo
     return;
+  }
+  if(_jlFirmaPuesta[k]){                   // ya está dibujada desde el archivo: ¿llega lo mismo?
+    let igual = false;
+    try{ igual = _jlHash(_jlFirma(v)) === _jlFirmaPuesta[k]; }catch(e){}
+    if(igual) return;                      // sí: se queda como está, con sus fotos en archivos
+    delete _jlFirmaPuesta[k];
+    if(v === null || (Array.isArray(v) && !v.length)){ _jlVaciar(k); return; }
   }
   _jlLlego[k] = true;
   if(v !== null){ const parte = {}; parte[k] = v; _jlAplicar(parte); }
@@ -3332,8 +3389,18 @@ function _jlArrancar(){
   _jlMarcaVigente.then(_jlPonerAlDia)
     .catch(function(e){ console.error('No se pudo comprobar si hay contenido nuevo:', e); })
     .then(_jlAbrir);
-  // 3. Lo que la conexión en vivo ya contestó mientras la página bajaba, y lo que siga llegando
+  // 3. El catálogo: el que viene escrito se dibuja en cuanto baja. A la base solo se le pide si ese archivo
+  //    falta o si se guardó algo después de escribirlo; entonces lo que llegue reemplaza lo que haya cambiado.
   _jlRecibe = _jlRecibir;
+  _jlCatalogoEscrito.then(function(cat){
+    _jlPonerCatalogo(cat);
+    if(cat.marca !== _JL_CATALOGO.marca) _jlCatalogoEnVivo();
+  }, function(e){
+    console.warn('Sin catálogo escrito, se pide a la base:', e && e.message);
+    _jlCatalogoEnVivo();
+  });
+  _jlMarcaVigente.then(function(marca){ if(marca !== _JL_CATALOGO.marca) _jlCatalogoEnVivo(); }, _jlCatalogoEnVivo);
+  //    Lo que la conexión en vivo ya contestó mientras la página bajaba, y lo que siga llegando
   _jlCola.splice(0).forEach(function(a){ _jlRecibir(a[0], a[1], a[2]); });
   // 4. Si el catálogo no llega, que no quede un hueco cargando para siempre
   setTimeout(_jlSinCatalogo, 25000);
