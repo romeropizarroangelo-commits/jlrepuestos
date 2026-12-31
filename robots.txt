@@ -1,0 +1,6 @@
+# jlrepuestos.com
+User-agent: *
+Allow: /
+Disallow: /jladmin2025.html
+
+Sitemap: https://jlrepuestos.com/sitemap.xml

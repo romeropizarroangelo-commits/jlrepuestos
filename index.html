@@ -2475,17 +2475,19 @@ function renderProductsSection(){
   if(!tabs||!panels)return;
   // Asegurar que cada marca tenga array de productos válido
   prodBrands=(prodBrands||[]).map(b=>({...b,products:Array.isArray(b.products)?b.products:[]}));
-  if(!prodBrands.length){
+  // En la web solo salen las marcas que ya tienen repuestos cargados; las vacías esperan en el panel.
+  const conRepuestos=prodBrands.filter(b=>b.products.length);
+  if(!conRepuestos.length){
     tabs.innerHTML='';
-    panels.innerHTML=`<div class="no-products"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><p>Agrega marcas y productos desde el panel de edición</p></div>`;
+    panels.innerHTML=`<div class="no-products"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><p>Estamos actualizando el catálogo. <a href="#contacto">Escríbenos y te cotizamos al momento.</a></p></div>`;
     return;
   }
-  tabs.innerHTML=prodBrands.map((b,i)=>`
+  tabs.innerHTML=conRepuestos.map((b,i)=>`
     <button class="brand-tab-btn${i===0?' on':''}" onclick="selectBrand(${b.id})" id="btab-${b.id}">
       <div class="brand-tab-logo">${b.img?`<img src="${b.img}" alt="${b.name}" style="${_sc(b)}">`:`<span style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:13px;color:var(--red);">${(b.name||'?').slice(0,2)}</span>`}</div>
       ${b.name||'Marca'}
     </button>`).join('');
-  panels.innerHTML=prodBrands.map((b,i)=>`
+  panels.innerHTML=conRepuestos.map((b,i)=>`
     <div class="products-panel${i===0?' on':''}" id="panel-${b.id}">
       ${b.products.length?`<div class="products-grid">${b.products.map(p=>`
         <div class="prod-card" onclick="openModal(${b.id},${p.id})" data-name="${(p.name||'').toLowerCase()}" data-code="${(p.code||'').toLowerCase()}" data-desc="${(p.desc||'').toLowerCase()}" data-app="${(p.app||'').toLowerCase()}">
@@ -2946,7 +2948,12 @@ function openQuoteModal(){
   toggleCart();
 }
 function closeQuoteModal(){quoteOpen=false;document.getElementById('quote-modal').classList.remove('on');}
-document.getElementById&&(document.getElementById('quote-modal').onclick=function(e){if(e.target===this)closeQuoteModal();});
+// La ventana de cotización está más abajo en la página: se engancha cuando ya existe.
+document.addEventListener('DOMContentLoaded',function(){
+  const m=document.getElementById('quote-modal');
+  if(m)m.onclick=function(e){if(e.target===this)closeQuoteModal();};   // clic fuera de la ventana: se cierra
+  try{updateCartBadge();}catch(e){}                                     // lista vacía: sin el «0» en el carrito
+});
 
 function buildQuoteText(){
   const name=document.getElementById('qm-name').value.trim();
@@ -2994,11 +3001,7 @@ function showSuccess(){
 }
 
 // ============ INIT ============
-buildBrandsEditor(); // slides editor is now static HTML
-renderBrandsTrack();
-renderProductsSection();
-document.getElementById('cart-count').style.display='none';
-window.addEventListener('load',()=>{if(localStorage.getItem('jlr4'))loadAll();});
+// (Aquí había llamadas del editor antiguo que nunca llegaban a ejecutarse; el contenido lo pone el arranque de más abajo.)
 </script>
 
 <!-- ===== SEARCH OVERLAY ===== -->
