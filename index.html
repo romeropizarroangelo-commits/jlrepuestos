@@ -1097,6 +1097,35 @@ nav#mainnav .nav-logo:focus-visible{outline:3px solid var(--red);outline-offset:
 .btn-ch{display:none;align-items:center;justify-content:center;gap:7px;background:#fff;color:var(--red);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:12px 16px;border-radius:10px;border:1.6px solid var(--red);cursor:pointer;transition:all .2s;white-space:nowrap;}
 .btn-ch:hover{background:var(--red);color:#fff;}
 body.admin-on .btn-ch{display:flex;}
+/* Tarjetas con la portada del PDF */
+.cat-grid.doc-grid{max-width:1120px;}
+.cat-card.doc-card{display:grid;grid-template-columns:176px 1fr;grid-template-rows:1fr auto;column-gap:28px;padding:30px;}
+.doc-tapa{grid-row:1 / span 2;align-self:start;display:block;border-radius:8px;overflow:hidden;border:1px solid var(--line);box-shadow:0 14px 30px rgba(16,18,22,.18);transition:box-shadow .25s;}
+.doc-tapa:hover{box-shadow:0 18px 38px rgba(16,18,22,.28);}
+.doc-tapa img{display:block;width:100%;height:auto;}
+.doc-txt{min-width:0;}
+.doc-txt .cat-meta{margin:16px 0 0;padding-top:14px;}
+.doc-card .cat-foot{flex-direction:column;margin-top:18px;}
+.doc-card .btn-dl,.btn-baja{flex:none;padding:13px 14px;}
+.btn-baja{display:flex;align-items:center;justify-content:center;gap:9px;background:#fff;color:var(--red);font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;letter-spacing:1.2px;text-transform:uppercase;border-radius:10px;border:1.6px solid var(--red);text-decoration:none;transition:background .2s,color .2s;}
+.btn-baja .bico{width:18px;height:18px;fill:currentColor;}
+.btn-baja:hover{background:var(--red);color:#fff;}
+@media(max-width:1000px){.cat-grid.doc-grid{grid-template-columns:1fr;max-width:620px;}}
+@media(max-width:560px){
+  .cat-card.doc-card{grid-template-columns:112px 1fr;grid-template-rows:auto auto;column-gap:18px;padding:20px;}
+  .doc-tapa{grid-row:1;}
+  .doc-card .doc-txt h3{font-size:20px;line-height:1.12;}
+  .doc-card .doc-txt p{font-size:13.5px;line-height:1.5;}
+  .doc-card .cat-foot{grid-column:1 / -1;}
+}
+/* Los dos botones con la misma caja (mismo borde, uno transparente) y el título entero en pantallas de 320 px */
+.doc-card .btn-dl{border:1.6px solid transparent;background-origin:border-box;}
+.doc-txt h3{overflow-wrap:break-word;}
+.doc-tapa:focus-visible,.btn-baja:focus-visible,.doc-card .btn-dl:focus-visible{outline:3px solid var(--red);outline-offset:3px;}
+@media(max-width:360px){
+  .cat-card.doc-card{grid-template-columns:96px 1fr;column-gap:14px;padding:16px;}
+  .doc-card .doc-txt h3{font-size:18px;}
+}
 
 /* ── BROCHURE INTERACTIVO (PREMIUM) ── */
 #brochure-modal{position:fixed;inset:0;z-index:10000;background:rgba(12,12,14,.88);backdrop-filter:blur(8px);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:22px 14px 70px;}
@@ -1722,31 +1751,34 @@ try{
 <!-- ===== CATALOGO ===== -->
 <div class="sec reveal" id="catalogo" style="background:#fff;">
   <div class="sec-ttl">CATÁLOGO Y <span>BROCHURE</span></div>
-  <p class="sec-sub">Descarga nuestro catálogo de repuestos o explora nuestra presentación institucional interactiva.</p>
-  <div class="cat-grid">
-    <div class="cat-card">
-      <div class="cat-top">
-        <div class="cat-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM6 20V4h5v7h7v9H6z"/></svg></div>
-        <span class="cat-chip">PDF</span>
+  <p class="sec-sub">Míralos en línea o descárgalos en PDF.</p>
+  <div class="cat-grid doc-grid">
+    <div class="cat-card doc-card">
+      <a class="doc-tapa" id="cat-tapa" href="descargas/JL-Repuestos-Catalogo-2027.pdf" target="_blank" rel="noopener" aria-label="Ver catálogo">
+        <img src="img/descargas/portada-catalogo-2027.webp" width="800" height="1132" loading="lazy" alt="Portada del Catálogo de Repuestos 2027 de JL Repuestos">
+      </a>
+      <div class="doc-txt">
+        <h3 id="ct-title">Catálogo de Repuestos 2027</h3>
+        <p id="ct-desc">Repuestos para camiones europeos y americanos, ordenados por marca, con foto y código.</p>
+        <div class="cat-meta"><span class="dot"></span><span id="ct-tag-el">PDF · 19 MB</span></div>
       </div>
-      <h3 id="ct-title">Catálogo de Repuestos</h3>
-      <p id="ct-desc">Catálogo completo con todas nuestras referencias para camiones y buses europeos y americanos.</p>
-      <div class="cat-meta"><span class="dot"></span><span id="ct-tag-el">Actualizado 2026</span></div>
       <div class="cat-foot">
-        <a class="btn-dl" id="cat-dl" href="#" download><svg viewBox="0 0 24 24" class="bico"><path d="M12 16l-5-5 1.4-1.4L11 12.2V4h2v8.2l2.6-2.6L17 11l-5 5zm-7 4v-2h14v2H5z"/></svg>DESCARGAR CATÁLOGO</a>
-        <button class="btn-ch" onclick="document.getElementById('f-cat').click()">🔄 Cambiar archivo</button>
+        <a class="btn-dl" id="cat-ver" href="descargas/JL-Repuestos-Catalogo-2027.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="bico"><path d="M12 5C5 5 2 12 2 12s3 7 10 7 10-7 10-7-3-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5z"/></svg>VER CATÁLOGO</a>
+        <a class="btn-baja" id="cat-dl" href="descargas/JL-Repuestos-Catalogo-2027.pdf" download><svg viewBox="0 0 24 24" class="bico"><path d="M12 16l-5-5 1.4-1.4L11 12.2V4h2v8.2l2.6-2.6L17 11l-5 5zm-7 4v-2h14v2H5z"/></svg>DESCARGAR PDF</a>
       </div>
     </div>
-    <div class="cat-card feat">
-      <div class="cat-top">
-        <div class="cat-ico"><svg viewBox="0 0 24 24"><path d="M12 6.2C10.4 5.1 8.3 4.5 6 4.5c-1.3 0-2.6.2-3.7.6-.2.07-.3.25-.3.45v13c0 .33.34.56.66.45 1-.35 2.2-.55 3.34-.55 2.1 0 4.1.6 5.7 1.7l.3.2.3-.2c1.6-1.1 3.6-1.7 5.7-1.7 1.14 0 2.34.2 3.34.55.32.11.66-.12.66-.45v-13c0-.2-.1-.38-.3-.45-1.1-.4-2.4-.6-3.7-.6-2.3 0-4.4.6-6 1.7zM11 17.6c-1.5-.8-3.2-1.2-5-1.2-.7 0-1.4.06-2 .17V6.2c.6-.13 1.3-.2 2-.2 1.9 0 3.6.5 5 1.5v10.1zm2 0V7.5c1.4-1 3.1-1.5 5-1.5.7 0 1.4.07 2 .2v10.37c-.6-.11-1.3-.17-2-.17-1.8 0-3.5.4-5 1.2z"/></svg></div>
-        <span class="cat-chip red">Interactivo · En línea</span>
+    <div class="cat-card doc-card">
+      <a class="doc-tapa" id="bro-tapa" href="descargas/JL-Repuestos-Brochure-2027.pdf" target="_blank" rel="noopener" aria-label="Ver brochure">
+        <img src="img/descargas/portada-brochure-2027.webp" width="800" height="1132" loading="lazy" alt="Portada del Brochure Corporativo 2027 de JL Repuestos">
+      </a>
+      <div class="doc-txt">
+        <h3 id="br-title">Brochure Corporativo 2027</h3>
+        <p id="br-desc">Quiénes somos, las marcas que manejamos y cómo atendemos a tu flota.</p>
+        <div class="cat-meta"><span class="dot"></span><span id="br-tag-el">PDF · 7 MB</span></div>
       </div>
-      <h3 id="br-title">Brochure Institucional</h3>
-      <p id="br-desc">Conoce quiénes somos, nuestros servicios, las marcas que manejamos y nuestras ventajas competitivas en una presentación interactiva.</p>
-      <div class="cat-meta"><span class="dot"></span><span id="br-tag-el">Presentación corporativa</span></div>
       <div class="cat-foot">
-        <button class="btn-dl" id="bro-dl" onclick="openBrochure()"><svg viewBox="0 0 24 24" class="bico"><path d="M12 5C5 5 2 12 2 12s3 7 10 7 10-7 10-7-3-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5z"/></svg>VER BROCHURE</button>
+        <a class="btn-dl" id="bro-ver" href="descargas/JL-Repuestos-Brochure-2027.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" class="bico"><path d="M12 5C5 5 2 12 2 12s3 7 10 7 10-7 10-7-3-7-10-7zm0 11.5A4.5 4.5 0 1 1 12 7.5a4.5 4.5 0 0 1 0 9zm0-7A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5z"/></svg>VER BROCHURE</a>
+        <a class="btn-baja" id="bro-dl" href="descargas/JL-Repuestos-Brochure-2027.pdf" download><svg viewBox="0 0 24 24" class="bico"><path d="M12 16l-5-5 1.4-1.4L11 12.2V4h2v8.2l2.6-2.6L17 11l-5 5zm-7 4v-2h14v2H5z"/></svg>DESCARGAR PDF</a>
       </div>
     </div>
   </div>
@@ -3390,7 +3422,10 @@ function applyPublicConfig(c){
   // Catalog
   _set('ct-title',g.ctT);_set('ct-desc',g.ctD);_set('ct-tag-el',g.ctTag);
   _set('br-title',g.brT);_set('br-desc',g.brD);_set('br-tag-el',g.brTag);
-  if(g.ctUrl){_href('cat-dl',g.ctUrl);}
+  // Los PDF viven en /descargas. Una ruta de la computadora (file:///C:/...) no le abre a ningún visitante: se ignora.
+  const _doc=u=>/^(https?:\/\/|\/?descargas\/)/i.test(u||'')?u:'';
+  if(_doc(g.ctUrl))['cat-ver','cat-dl','cat-tapa'].forEach(id=>_href(id,g.ctUrl));
+  if(_doc(g.brUrl))['bro-ver','bro-dl','bro-tapa'].forEach(id=>_href(id,g.brUrl));
   
   // Footer
   _set('footer-desc',g.fdesc);_set('f-copy',g.copy);
